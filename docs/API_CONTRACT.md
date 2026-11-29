@@ -1,11 +1,12 @@
 
-# Contrato de API — SAGO Minutas (Fase 1)
+# Contrato de API — SAGO Minutas (Fase 2)
 
 Documento legible para los clientes (Android en Fase 3, panel web en Fase 6).
 La **fuente de verdad** es `backend/openapi.yaml`; este archivo es su resumen en prosa.
 Si hay diferencia, prevalece `openapi.yaml`.
 
-Estado: Fase 1 — solo identidad. Minutas, clientes, fotos y reglas de Firestore llegan en la Fase 2.
+Estado: **Fase 2** — identidad, minutas, clientes, usuarios y métricas.
+Quedan pendientes el despliegue de reglas, `migrar:apply` y la verificación en producción.
 
 ## 1. URL base
 
@@ -34,11 +35,29 @@ Authorization: Bearer <Firebase ID token>
 
 ## 3. Endpoints
 
-| Método | Ruta                    | Auth   | Descripción                                          |
-| ------- | ----------------------- | ------ | ----------------------------------------------------- |
-| GET     | `/health`             | no     | Estado del proceso (no consulta Firebase)             |
-| POST    | `/api/v1/auth/google` | no     | Verifica el token y crea/actualiza `usuarios/{uid}` |
-| GET     | `/api/v1/auth/me`     | Bearer | Devuelve el perfil del `uid` del token              |
+| Método | Ruta | Auth | Rol | Descripción |
+| --- | --- | --- | --- | --- |
+| GET | `/health` | no | — | Estado del proceso (no consulta Firebase) |
+| POST | `/api/v1/auth/google` | no | — | Verifica el token y crea/actualiza `usuarios/{uid}` |
+| GET | `/api/v1/auth/me` | Bearer | cualquiera | Perfil del `uid` del token |
+| GET | `/api/v1/minutas` | Bearer | cualquiera | Lista con filtros, orden y paginación |
+| POST | `/api/v1/minutas` | Bearer | operador/gerente | Crea una minuta |
+| GET | `/api/v1/minutas/{id}` | Bearer | cualquiera | Obtiene una minuta |
+| PATCH | `/api/v1/minutas/{id}/estatus` | Bearer | gerente | Cambia `Pendiente → Autorizado/Rechazado` |
+| POST | `/api/v1/minutas/{id}/foto` | Bearer | operador/gerente | Sube la foto a Storage |
+| GET | `/api/v1/clientes` | Bearer | cualquiera | Lista clientes activos |
+| POST | `/api/v1/clientes` | Bearer | gerente | Crea un cliente |
+| GET | `/api/v1/clientes/{id}` | Bearer | cualquiera | Obtiene un cliente |
+| PATCH | `/api/v1/clientes/{id}` | Bearer | gerente | Actualiza un cliente |
+| DELETE | `/api/v1/clientes/{id}` | Bearer | gerente | Baja lógica (`activo: false`) |
+| GET | `/api/v1/usuarios` | Bearer | gerente | Lista usuarios activos |
+| POST | `/api/v1/usuarios` | Bearer | gerente | Crea un usuario de catálogo |
+| DELETE | `/api/v1/usuarios/{uid}` | Bearer | gerente | Baja lógica (`activo: false`) |
+| GET | `/api/v1/metricas/resumen` | Bearer | gerente | Totales por estatus, cliente y día |
+
+Hay **14 endpoints de negocio** además de `health` y los dos de autenticación. El plan original
+hablaba de 13; la diferencia es que el catálogo de usuarios expone `GET`, `POST` y `DELETE` por
+separado. Se documenta lo que el código realmente implementa.
 
 Cualquier otra ruta responde `404 NOT_FOUND`.
 
@@ -47,7 +66,7 @@ Cualquier otra ruta responde `404 NOT_FOUND`.
 Respuesta `200`:
 
 ```json
-{ "status": "ok", "uptime": 123.45, "timestamp": "2026-11-13T18:00:00.000Z" }
+{ "status": "ok", "uptime": 123.45, "timestamp": "2026-11-29T18:00:00.000Z" }
 ```
 
 ### 3.2 POST /api/v1/auth/google
@@ -95,7 +114,236 @@ Respuesta `200`: el mismo objeto `{ "usuario": { ... } }`. **No escribe** en Fir
 Errores propios: `401` (token ausente/inválido), `403` (inactivo),
 `404` (no existe `usuarios/{uid}`), `500`.
 
-## 4. Formato de error
+## 4. Minutas
+
+### 4.1 GET /api/v1/minutas
+
+Parámetros de consulta:
+
+| Parámetro | Tipo | Default | Notas |
+| --- | --- | --- | --- |
+| `page` | entero 1..100000 | `1` | Página solicitada |
+| `limit` | entero 1..100 | `20` | Tamaño de página |
+| `estatus` | `Pendiente`/`Autorizado`/`Rechazado` | — | Filtro exacto |
+| `cliente` | string | — | Búsqueda case-insensitive |
+| `vendedor` | string | — | Búsqueda case-insensitive |
+| `fechaDesde` | `yyyy-mm-dd` o `dd/mm/yyyy` | — | Incluyente |
+| `fechaHasta` | `yyyy-mm-dd` o `dd/mm/yyyy` | — | Incluyente |
+| `orderBy` | `fecha`/`hora`/`estatus` | `fecha` | Campo de orden |
+| `order` | `asc`/`desc` | `desc` | Dirección |
+
+Respuesta `200`:
+
+```json
+{
+  "items": [
+    {
+      "id": "min-001",
+      "cliente": "Acme",
+      "vendedor": "Juan Perez",
+      "clienteId": "cli-1",
+      "clienteNombre": "Acme",
+      "vendedorId": "usr-1",
+      "vendedorNombre": "Juan Perez",
+      "fecha": "2026-11-24",
+      "fechaISO": "2026-11-24",
+      "hora": "09:30",
+      "detalles": "Revision de llantas",
+      "actividades": {
+        "talachear": true,
+        "semaforear": false,
+        "recolectarDesecho": false,
+        "recolectarRenovado": false
+      },
+      "estatus": "Pendiente",
+      "fotoUrl": null,
+      "ubicacion": { "latitud": 19.43, "longitud": -99.13, "texto": "CDMX" },
+      "createdAt": "2026-11-24T15:30:00.000Z",
+      "updatedAt": "2026-11-24T15:30:00.000Z"
+    }
+  ],
+  "meta": { "page": 1, "limit": 20, "total": 1, "totalPages": 1 }
+}
+```
+
+### 4.2 POST /api/v1/minutas
+
+Roles: operador o gerente.
+
+Request mínimo:
+
+```json
+{
+  "cliente": "Acme",
+  "vendedor": "Juan Perez",
+  "fecha": "2026-11-24",
+  "hora": "09:30"
+}
+```
+
+Campos opcionales: `clienteId`, `vendedorId`, `detalles` (máx. 2000), `actividades`,
+`latitud` (-90..90), `longitud` (-180..180), `ubicacionTexto` (máx. 300).
+
+Respuesta `201`: `{ "minuta": { ... } }` con `estatus: "Pendiente"`.
+
+### 4.3 GET /api/v1/minutas/{id}
+
+Respuesta `200`: `{ "minuta": { ... } }`. Si no existe: `404 NOT_FOUND`.
+
+### 4.4 PATCH /api/v1/minutas/{id}/estatus
+
+Solo gerente.
+
+```json
+{ "estatus": "Autorizado" }
+```
+
+- `200`: `{ "minuta": { ... } }` con el nuevo estatus.
+- `400 VALIDATION_ERROR`: el body no trae `Autorizado`/`Rechazado`.
+- `409 CONFLICT`: la minuta no está en `Pendiente` o la transición no es válida.
+- `404 NOT_FOUND`: la minuta no existe.
+
+### 4.5 POST /api/v1/minutas/{id}/foto
+
+Roles: operador o gerente. `multipart/form-data` con el campo **`foto`**.
+
+- Formatos: `jpg`, `jpeg`, `png`, `webp`, `gif`, `bmp`, `heic`, `heif`.
+- Tamaño máximo: **5 MB**.
+- SVG y tipos no raster: `415 UNSUPPORTED_MEDIA_TYPE`.
+- Sin archivo: `400 VALIDATION_ERROR`.
+- Archivo demasiado grande: `413 PAYLOAD_TOO_LARGE`.
+
+Respuesta `200`: `{ "minuta": { ..., "fotoUrl": "https://..." } }`.
+
+## 5. Clientes
+
+### 5.1 GET /api/v1/clientes
+
+Cualquier usuario autenticado. Devuelve solo clientes con `activo: true`.
+
+```json
+{
+  "clientes": [
+    {
+      "id": "cli-1",
+      "nombre": "Acme",
+      "direccion": "CDMX",
+      "contacto": "Juan Perez",
+      "telefono": "5555555555",
+      "activo": true,
+      "nombreEmpresa": "Acme",
+      "ciudad": "CDMX",
+      "contactoPrincipal": "Juan Perez",
+      "unidadesTotales": 12,
+      "fechaRegistro": "2026-11-24T15:30:00.000Z",
+      "createdAt": "2026-11-24T15:30:00.000Z",
+      "updatedAt": "2026-11-24T15:30:00.000Z"
+    }
+  ]
+}
+```
+
+### 5.2 POST /api/v1/clientes
+
+Solo gerente.
+
+```json
+{
+  "nombre": "Acme",
+  "direccion": "CDMX",
+  "contacto": "Juan Perez",
+  "telefono": "5555555555",
+  "unidadesTotales": 12
+}
+```
+
+`nombre`, `direccion` y `contacto` son obligatorios. `telefono` y `unidadesTotales` son opcionales.
+Respuesta `201`: `{ "cliente": { ... } }`.
+
+### 5.3 GET /api/v1/clientes/{id}
+
+Respuesta `200`: `{ "cliente": { ... } }`. Si no existe: `404 NOT_FOUND`.
+
+### 5.4 PATCH /api/v1/clientes/{id}
+
+Solo gerente. Requiere al menos un campo de `nombre`, `direccion`, `contacto`, `telefono` o
+`unidadesTotales`. `telefono: null` borra el teléfono.
+
+Respuesta `200`: `{ "cliente": { ... } }`.
+
+### 5.5 DELETE /api/v1/clientes/{id}
+
+Solo gerente. **Baja lógica**: no borra el documento, marca `activo: false`.
+Respuesta `200`: `{ "cliente": { ..., "activo": false } }`.
+
+## 6. Usuarios
+
+### 6.1 GET /api/v1/usuarios
+
+Solo gerente. Devuelve solo usuarios con `activo: true`.
+
+```json
+{
+  "usuarios": [
+    {
+      "uid": "usr-1",
+      "nombre": "Maria Lopez",
+      "email": "maria@example.com",
+      "rol": "operador",
+      "activo": true,
+      "proveedor": "legacy",
+      "fechaAlta": "2026-11-29T15:30:00.000Z"
+    }
+  ]
+}
+```
+
+### 6.2 POST /api/v1/usuarios
+
+Solo gerente.
+
+```json
+{
+  "nombre": "Maria Lopez",
+  "email": "maria@example.com",
+  "rol": "operador"
+}
+```
+
+`uid` es opcional. Si se envía, el proveedor es `google`; si se omite, la API genera un uid y el
+proveedor es `legacy`. Respuesta `201`: `{ "usuario": { ... } }`.
+Si el email o el uid ya existen: `409 CONFLICT`.
+
+### 6.3 DELETE /api/v1/usuarios/{uid}
+
+Solo gerente. **Baja lógica**: marca `activo: false`.
+Respuesta `200`: `{ "usuario": { ..., "activo": false } }`.
+
+## 7. Métricas
+
+### GET /api/v1/metricas/resumen
+
+Solo gerente. Calcula los totales desde las minutas.
+
+```json
+{
+  "total": 7,
+  "porEstatus": [
+    { "estatus": "Pendiente", "total": 4 },
+    { "estatus": "Autorizado", "total": 2 },
+    { "estatus": "Rechazado", "total": 1 }
+  ],
+  "porCliente": [
+    { "cliente": "Acme", "total": 5 },
+    { "cliente": "Otra empresa", "total": 2 }
+  ],
+  "porDia": [
+    { "fecha": "2026-11-24", "total": 7 }
+  ]
+}
+```
+
+## 8. Formato de error
 
 Todas las respuestas fallidas tienen la misma forma:
 
@@ -103,48 +351,54 @@ Todas las respuestas fallidas tienen la misma forma:
 { "error": { "code": "UNAUTHORIZED", "message": "Token invalido o expirado" } }
 ```
 
-| HTTP | `code`              | `message`                                                                                                 | Cuándo                                                                     |
-| ---- | --------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 400  | `VALIDATION_ERROR`  | `idToken es obligatorio` / `idToken debe ser un texto` / `El cuerpo de la peticion no es JSON valido` | Falta `idToken`, no es string o el JSON está mal formado                 |
-| 401  | `UNAUTHORIZED`      | `Token de autorizacion ausente`                                                                           | Falta el header `Authorization`                                           |
-| 401  | `UNAUTHORIZED`      | `Token invalido o expirado`                                                                               | Bearer inválido, malformado o vencido                                      |
-| 401  | `UNAUTHORIZED`      | `Token sin email`                                                                                         | El token verificado no trae `email`                                       |
-| 403  | `FORBIDDEN`         | `Usuario inactivo`                                                                                        | `usuarios/{uid}.activo === false`                                         |
-| 403  | `FORBIDDEN`         | `Rol insuficiente`                                                                                        | `requireRole(...)` con un rol no permitido (middleware listo para Fase 2) |
-| 404  | `NOT_FOUND`         | `Usuario no registrado`                                                                                   | Token válido pero sin documento `usuarios/{uid}`                         |
-| 404  | `NOT_FOUND`         | `Ruta no encontrada: GET /...`                                                                            | Ruta inexistente                                                            |
-| 413  | `PAYLOAD_TOO_LARGE` | `El cuerpo de la peticion excede el tamano permitido`                                                     | Body demasiado grande                                                       |
-| 500  | `INTERNAL_ERROR`    | `Error interno del servidor`                                                                              | Error no controlado                                                         |
+| HTTP | `code` | Cuándo |
+| --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | Body/query inválido, falta un campo o no hay ningún campo en un PATCH |
+| 401 | `UNAUTHORIZED` | Falta el token, es inválido o está expirado |
+| 403 | `FORBIDDEN` | Usuario inactivo o rol insuficiente |
+| 404 | `NOT_FOUND` | La minuta, cliente, usuario o ruta no existe |
+| 409 | `CONFLICT` | Transición de estatus inválida o email/uid duplicado |
+| 413 | `PAYLOAD_TOO_LARGE` | Body o foto demasiado grandes |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | La foto no es una imagen raster permitida |
+| 500 | `INTERNAL_ERROR` | Error no controlado |
 
-## 5. Modelo `usuario`
+## 9. Modelos
 
-| Campo            | Tipo                       | Notas                                                               |
-| ---------------- | -------------------------- | ------------------------------------------------------------------- |
-| `uid`          | string                     | ID del documento, coincide con Firebase Auth                        |
-| `nombre`       | string                     | Del documento si existe; si no, del token; si no, prefijo del email |
-| `email`        | string                     | Del token (se actualiza en cada login)                              |
-| `rol`          | `operador` o `gerente` | Ver regla abajo                                                     |
-| `activo`       | boolean                    | `false` → `403`                                                |
-| `proveedor`    | `google`                 | Siempre `google` en Fase 1                                        |
-| `fechaAlta`    | ISO 8601                   | Se conserva en logins posteriores                                   |
-| `ultimoAcceso` | ISO 8601                   | Se renueva en cada login                                            |
+### Minuta
 
-**No se guarda `contrasena`.** Los documentos viejos con ID automático y contraseña siguen en
-Firestore y se migran en la Fase 2; no se borran.
+| Campo | Tipo | Notas |
+| --- | --- | --- |
+| `id` | string | ID del documento |
+| `cliente` / `vendedor` | string \| null | Campos heredados |
+| `clienteId` / `vendedorId` | string \| null | Referencias normalizadas |
+| `clienteNombre` / `vendedorNombre` | string \| null | Nombres legibles |
+| `fecha` | string | `yyyy-mm-dd` o `dd/mm/yyyy` |
+| `fechaISO` | string \| null | `yyyy-mm-dd` normalizado |
+| `hora` | string | `HH:mm` o `HH:mm:ss` |
+| `detalles` | string | Texto libre |
+| `actividades` | objeto | `talachear`, `semaforear`, `recolectarDesecho`, `recolectarRenovado` |
+| `estatus` | enum | `Pendiente`, `Autorizado`, `Rechazado` |
+| `fotoUrl` | string \| null | URL pública de Storage |
+| `ubicacion` | objeto \| null | `latitud`, `longitud`, `texto` |
+| `createdAt` / `updatedAt` | ISO 8601 | Auditoría |
 
-### Regla de rol
+### Cliente
 
-1. Si `usuarios/{uid}` ya existe → se conserva su `rol`.
-2. Si es nuevo y su email está en `ADMIN_EMAILS` → `gerente`.
-3. En cualquier otro caso → `operador`.
-4. Comparación de emails en minúsculas y sin espacios.
+Campos objetivo: `id`, `nombre`, `direccion`, `contacto`, `telefono`, `activo`,
+`unidadesTotales`, `fechaRegistro`, `createdAt`, `updatedAt`.
+Se conservan `nombreEmpresa`, `ciudad` y `contactoPrincipal` por compatibilidad con Android/web.
 
-## 6. CORS
+### Usuario de catálogo
+
+`uid`, `nombre`, `email`, `rol` (`operador`/`gerente`), `activo`, `proveedor`
+(`google`/`legacy`), `fechaAlta`.
+
+## 10. CORS
 
 Orígenes permitidos según `CORS_ORIGINS` (local por defecto): `http://localhost:5173`,
 `http://localhost:3000`. En Render se ajusta al origen real del panel web.
 
-## 7. Ejemplo para Android (Fase 3, aún no implementado)
+## 11. Ejemplo para Android (Fase 3, aún no implementado)
 
 Base URL de Retrofit: `https://sago-api.onrender.com/api/v1/`.
 
@@ -155,38 +409,30 @@ interface SagoApi {
 
     @GET("auth/me")
     suspend fun me(@Header("Authorization") bearer: String): LoginResponse
+
+    @GET("minutas")
+    suspend fun minutas(
+        @Header("Authorization") bearer: String,
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20,
+        @Query("estatus") estatus: String? = null,
+    ): ListaMinutas
 }
 
 data class LoginRequest(val idToken: String)
 data class LoginResponse(val usuario: Usuario)
-
-data class Usuario(
-    val uid: String,
-    val nombre: String,
-    val email: String,
-    val rol: String,
-    val activo: Boolean,
-    val proveedor: String,
-    val fechaAlta: String,
-    val ultimoAcceso: String,
-)
-```
-
-Obtención del token y llamada:
-
-```kotlin
-val idToken = Firebase.auth.currentUser!!.getIdToken(true).await().token!!
-val perfil = api.me("Bearer $idToken").usuario
+data class ListaMinutas(val items: List<Minuta>, val meta: MetaPaginacion)
 ```
 
 > Hoy la app Android **no** consume esta API: sigue con Firestore directo y login por contraseña.
 > Este bloque es la guía para la Fase 3.
 
-## 8. Verificación rápida
+## 12. Verificación rápida
 
 ```powershell
 curl.exe -s -w "`n-> %{http_code}`n" --noproxy "*" http://127.0.0.1:3000/health
 curl.exe -s -w "`n-> %{http_code}`n" --noproxy "*" http://127.0.0.1:3000/api/v1/auth/me
+curl.exe -s -w "`n-> %{http_code}`n" --noproxy "*" http://127.0.0.1:3000/api/v1/minutas
 ```
 
-Esperado: `200` y `401` respectivamente.
+Esperado: `200`, `401` y `401` respectivamente.

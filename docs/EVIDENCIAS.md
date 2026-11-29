@@ -82,3 +82,11 @@ curl.exe -s --max-time 120 -o "$dir\google-body-invalido-400.json" `
 1. Capturas `render-servicio.png` y `firestore-usuario.png`.
 2. Merge de `feature/swagger-tests` → `CopiaHugo` y push.
 3. Tag `v0.2.0-fase1`.
+
+## 6. Fase 2
+
+Las evidencias de la Fase 2 (WP9: contrato, Postman y QA) viven en
+[`evidencias/fase-2/README.md`](evidencias/fase-2/README.md). Cubren el contrato de 12 paths,
+las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de `npm test`
+(104/104). Lo que exige credenciales (Render, reglas de Firestore/Storage, subida real de foto,
+`migrar:apply`) queda marcado como pendiente y sin capturas inventadas.

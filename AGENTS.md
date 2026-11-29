@@ -8,8 +8,8 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` is the overall roadmap and scoring plan — it describes the
 **target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
 
-**Last verified against the repo:** 2026-11-29 (working branch `sagochapu`; check `git log -1` for
-the current HEAD, since this file is versioned too).
+**Last verified against the repo:** 2026-11-29 (WP9 branch `feature/contrato-fase2`; check `git log -1`
+for the current HEAD, since this file is versioned too).
 
 ## Phase status
 
@@ -17,10 +17,10 @@ the current HEAD, since this file is versioned too).
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **In progress**: WP6, WP7 and WP8 integrated on `sagochapu`/`CopiaHugo`; `migrar:apply`, rules deployment, Swagger/Postman and WP9 pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `git log --grep='WP'` |
+| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented; `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
 | Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
-WP6, WP7 and WP8 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
+WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
 `backend/src/config/storage.ts`, `firestore.rules`, `storage.rules`, `firebase.json`,
 `firestore.indexes.json`, `scripts/migrar-datos.ts` and `docs/MODELO_DATOS.md`; its `dry-run` ran
 against real Firestore on 2026-11-24 (4 usuarios, 2 clientes, 7 minutas; 6 fotos pendientes;
@@ -29,11 +29,14 @@ filters/order/pagination, get by id, create, status change by gerente, photo upl
 Firestore compatibility writes, a transactional `Pendiente → Autorizado|Rechazado` transition and
 Storage uploads via `getBucket()`. WP8 adds `backend/src/clientes/`, `backend/src/metricas/` and
 `backend/src/usuarios/usuarios.catalogo.*`, registering `/api/v1/clientes`, `/api/v1/usuarios`
-and `/api/v1/metricas` in `app.ts`. **WP9 is still pending**: `openapi.yaml` and the Postman
-collection were not expanded for the Fase 2 endpoints. `migrar:apply` has **not** been executed,
-so no data has been changed yet. The rules are prepared locally but **not deployed**; activate
-them only at the end of Fase 2 as documented in `docs/MODELO_DATOS.md`. The task-8 deviation
-(legacy users have no `uid`/email to assign) is documented there too.
+and `/api/v1/metricas` in `app.ts`. WP9 (2026-11-29) expanded `backend/openapi.yaml` to
+`0.3.0-fase2` (12 paths, 14 business operations, 20 schemas, `409`/`415` responses), rewrote
+`docs/API_CONTRACT.md` for Fase 2, expanded the Postman collection to 24 requests in 6 folders and
+added `docs/evidencias/fase-2/`. **Fase 2 is still not closed**: `migrar:apply` has **not** been
+executed, so no data has been changed yet. The rules are prepared locally but **not deployed**;
+activate them only at the end of Fase 2 as documented in `docs/MODELO_DATOS.md`. The task-8
+deviation (legacy users have no `uid`/email to assign) is documented there too, and the tag
+`v0.3.0-fase2` has not been created.
 
 ## Build & run — Android
 
@@ -170,13 +173,20 @@ to the API.
 ## API contract and evidence
 
 - `backend/openapi.yaml` → Swagger UI at `/docs/` (302/301 to `/docs/`), spec at `/openapi.json`.
-- `docs/API_CONTRACT.md` documents Fase 1 endpoints only; the Fase 2 endpoints (minutas,
-  clientes, usuarios, metricas) still need to be added in WP9, together with `openapi.yaml`
-  and the Postman collection.
-- `backend/postman/SAGO.postman_collection.json` is the exported collection (variable `token` empty).
-- `docs/EVIDENCIAS.md` indexes Fase 1 evidence. Two screenshots are still pending because they require
-  a logged-in session: `docs/evidencias/fase-1/render-servicio.png` (Render dashboard) and
-  `docs/evidencias/fase-1/firebase/firestore-usuario.png`. Don't fake them.
+  Version `0.3.0-fase2`: 12 paths and 20 schemas covering health, auth, minutas, clientes,
+  usuarios and metricas, with `409 CONFLICT` and `415 UNSUPPORTED_MEDIA_TYPE`.
+- `docs/API_CONTRACT.md` documents Fase 1 and Fase 2 in prose (17 endpoints, roles, payloads,
+  pagination, error codes and models); `openapi.yaml` always wins on discrepancies.
+- `backend/postman/SAGO.postman_collection.json` is the exported collection: 6 folders
+  (Health, Auth, Minutas, Catalogos, Metricas, Negativos), 24 requests, variables `baseUrl`,
+  `token`, `tokenOperador`, `minutaId`, `clienteId` and `usuarioUid`; tokens stay empty.
+  `backend/postman/fixtures/svg-rechazado.svg` backs the `415` negative test.
+- `docs/EVIDENCIAS.md` indexes Fase 1 evidence and links `docs/evidencias/fase-2/README.md`.
+  Two Fase 1 screenshots are still pending because they require a logged-in session:
+  `docs/evidencias/fase-1/render-servicio.png` (Render dashboard) and
+  `docs/evidencias/fase-1/firebase/firestore-usuario.png`. Fase 2 evidence is local only
+  (`api/*.json`, `tests.txt`); production Swagger, deployed rules and the real photo upload
+  remain pending. Don't fake them.
 
 ## Git reality
 
@@ -189,9 +199,10 @@ to the API.
 - Remote branches (verified with `git ls-remote --heads origin`): WP6/WP7/WP8 code is present on
   `sagochapu` and `CopiaHugo`; `feature/datos-seguros` still has only WP6 at `3f6b4d2`;
   `feature/api-catalogos` now exists; `jonycopia` at `0a7715`; `master` at `1df968`; plus
-  `Rayocopia` and `copia-main`. Local branches are `master`, `sagochapu`, `CopiaHugo` and
-  `feature/datos-seguros`. On 2026-11-29 the user chose to discard a local `.idea`-only commit
-  and fast-forward `sagochapu` from `CopiaHugo` with `--ff-only`.
+  `Rayocopia` and `copia-main`. Local branches are `master`, `sagochapu`, `CopiaHugo`,
+  `feature/datos-seguros` and `feature/contrato-fase2` (WP9, created from `sagochapu` on
+  2026-11-29). On 2026-11-29 the user chose to discard a local `.idea`-only commit and
+  fast-forward `sagochapu` from `CopiaHugo` with `--ff-only`.
 - WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo`;
   WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. No push to `master` was made.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
