@@ -8,7 +8,7 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` is the overall roadmap and scoring plan — it describes the
 **target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
 
-**Last verified against the repo:** 2026-11-24 (working branch `CopiaHugo`; check `git log -1` for
+**Last verified against the repo:** 2026-11-29 (working branch `sagochapu`; check `git log -1` for
 the current HEAD, since this file is versioned too).
 
 ## Phase status
@@ -17,21 +17,23 @@ the current HEAD, since this file is versioned too).
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **In progress**: WP6 and WP7 merged into `CopiaHugo`; `migrar:apply`, rules deployment and WP8–WP9 pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `git log --grep='WP'` |
+| Fase 2 — business API + secure Firestore | **In progress**: WP6, WP7 and WP8 integrated on `sagochapu`/`CopiaHugo`; `migrar:apply`, rules deployment, Swagger/Postman and WP9 pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `git log --grep='WP'` |
 | Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
-WP6 and WP7 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds `backend/src/config/storage.ts`,
-`firestore.rules`, `storage.rules`, `firebase.json`, `firestore.indexes.json`,
-`scripts/migrar-datos.ts` and `docs/MODELO_DATOS.md`; its `dry-run` ran against real Firestore on
-2026-11-24 (4 usuarios, 2 clientes, 7 minutas; 6 fotos pendientes; 0 escrituras). WP7 adds
-`backend/src/minutas/` and 5 endpoints under `/api/v1/minutas` (list with filters/order/pagination,
-get by id, create, status change by gerente, photo upload), with Firestore compatibility writes,
-a transactional `Pendiente → Autorizado|Rechazado` transition and Storage uploads via `getBucket()`.
-**WP8–WP9 are still pending**: there are no cliente/metrica routers, only 5 of the 13 new endpoints
-exist, and Swagger/Postman are not expanded yet. `migrar:apply` has **not** been executed, so no
-data has been changed yet. The rules are prepared locally but **not deployed**; activate them only
-at the end of Fase 2 as documented in `docs/MODELO_DATOS.md`. The task-8 deviation (legacy users
-have no `uid`/email to assign) is documented there too.
+WP6, WP7 and WP8 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
+`backend/src/config/storage.ts`, `firestore.rules`, `storage.rules`, `firebase.json`,
+`firestore.indexes.json`, `scripts/migrar-datos.ts` and `docs/MODELO_DATOS.md`; its `dry-run` ran
+against real Firestore on 2026-11-24 (4 usuarios, 2 clientes, 7 minutas; 6 fotos pendientes;
+0 escrituras). WP7 adds `backend/src/minutas/` and 5 endpoints under `/api/v1/minutas` (list with
+filters/order/pagination, get by id, create, status change by gerente, photo upload), with
+Firestore compatibility writes, a transactional `Pendiente → Autorizado|Rechazado` transition and
+Storage uploads via `getBucket()`. WP8 adds `backend/src/clientes/`, `backend/src/metricas/` and
+`backend/src/usuarios/usuarios.catalogo.*`, registering `/api/v1/clientes`, `/api/v1/usuarios`
+and `/api/v1/metricas` in `app.ts`. **WP9 is still pending**: `openapi.yaml` and the Postman
+collection were not expanded for the Fase 2 endpoints. `migrar:apply` has **not** been executed,
+so no data has been changed yet. The rules are prepared locally but **not deployed**; activate
+them only at the end of Fase 2 as documented in `docs/MODELO_DATOS.md`. The task-8 deviation
+(legacy users have no `uid`/email to assign) is documented there too.
 
 ## Build & run — Android
 
@@ -65,33 +67,35 @@ npm run migrar:dry-run      # tsx scripts/migrar-datos.ts --dry-run (read-only, 
 
 On Windows with PowerShell execution policy blocking `npm.ps1`, use `npm.cmd` / `npx.cmd`.
 
-- Entry points: `src/server.ts` (listen) and `src/app.ts` (router registration). **Only the WP7 owner
-  edits `app.ts`** during Fase 2, to avoid merge conflicts.
+- Entry points: `src/server.ts` (listen) and `src/app.ts` (router registration). `app.ts` already
+  registers health, auth, minutas, clientes, usuarios catálogo and metricas; coordinate edits
+  there to avoid merge conflicts.
 - Structure today: `src/config/` (firebase Admin lazy init + `storage.ts` with `getStorage()`,
   `getBucket()` and `nombreBucket()`), `src/middlewares/` (`requiereAuth`, `requiereRol`, error
-  handling), `src/auth/`, `src/usuarios/`, `src/routes/`, `src/types/`. WP6 adds
-  `backend/scripts/` (migration) and `backend/tests/datos-seguros.test.ts`; WP7 adds
-  `src/minutas/` (types, adapter, schemas, repository, service, storage, controller, routes)
-  and `backend/tests/minutas.test.ts`. WP7 also adds the `multer` dependency.
+  handling), `src/auth/`, `src/routes/`, `src/types/`. Fase 2 adds `backend/scripts/` (migration),
+  `src/minutas/` (types, adapter, schemas, repository, service, storage, controller, routes),
+  `src/clientes/`, `src/metricas/`, `src/usuarios/usuarios.catalogo.*`, plus tests
+  `datos-seguros.test.ts`, `minutas.test.ts` and `catalogos.test.ts`. WP7 added `multer`.
 - `backend/openapi.yaml` is the **single source of truth** for Swagger. `/openapi.json` and `/docs/`
   are generated from it; don't hand-maintain a second copy.
-- Tests: `backend/tests/health.test.ts`, `auth.test.ts`, `datos-seguros.test.ts` and
-  `minutas.test.ts` — 4 files, **77 tests passing** as of 2026-11-25, using fake repositories,
-  fake uploaders and pure adapter functions (no live Firebase in unit tests). They pass from
-  `backend/` and from the repo root via
+- Tests: `backend/tests/health.test.ts`, `auth.test.ts`, `datos-seguros.test.ts`,
+  `minutas.test.ts` and `catalogos.test.ts` — 5 files, **104 tests passing** as of 2026-11-29,
+  using fake repositories, fake uploaders and pure adapter functions (no live Firebase in unit
+  tests). They pass from `backend/` and from the repo root via
   `node backend/node_modules/vitest/vitest.mjs run --root backend`.
-- Verified 2026-11-25 on `CopiaHugo` after the WP7 merge: `typecheck`, `typecheck:scripts`,
-  `build` and `npm test` (77 tests); `createApp()` boots without Firebase credentials and
-  protects the new routes with 401. `migrar:dry-run` was also executed against real Firebase with
-  `GOOGLE_APPLICATION_CREDENTIALS` pointing to the service account outside the repo; it reported
-  4 usuarios, 2 clientes, 7 minutas, 6 fotos pendientes, 0 fotos omitidas, 4 usuarios saneados,
-  and wrote nothing. Still unverified: `migrar:apply`, compiling the rules with Firebase CLI
-  (not installed), the public photo URL in Storage, and the WP6 deployment on Render.
+- Verified 2026-11-29 on `sagochapu` after integrating `CopiaHugo`: `npm install` (adds `multer`),
+  `typecheck`, `typecheck:scripts`, `build` and `npm test` (104 tests). Earlier verification on
+  `CopiaHugo`: `createApp()` boots without Firebase credentials and protects the new routes with
+  401. `migrar:dry-run` was executed against real Firebase with `GOOGLE_APPLICATION_CREDENTIALS`
+  pointing to the service account outside the repo; it reported 4 usuarios, 2 clientes,
+  7 minutas, 6 fotos pendientes, 0 fotos omitidas, 4 usuarios saneados, and wrote nothing.
+  Still unverified: `migrar:apply`, compiling the rules with Firebase CLI (not installed), the
+  public photo URL in Storage, and the deployment of WP6/WP7/WP8 on Render.
 - Deployed on Render as service `sago-api`, connected to branch `CopiaHugo`. WP6 was merged into
-  `CopiaHugo` on 2026-11-24 and WP7 on 2026-11-25; **deployment of either has not been verified
-  yet**. Verified live on Fase 1: `/health`, `/docs/`, `/openapi.json`, `401` without token,
-  `400` on invalid body, CORS. The WP7 photo upload is tested with a fake uploader only; the real
-  Firebase Storage write and public URL still need QA with credentials.
+  `CopiaHugo` on 2026-11-24, WP7 on 2026-11-25 and WP8 on 2026-11-29; **deployment of any of
+  them has not been verified yet**. Verified live on Fase 1: `/health`, `/docs/`, `/openapi.json`,
+  `401` without token, `400` on invalid body, CORS. The WP7 photo upload is tested with a fake
+  uploader only; the real Firebase Storage write and public URL still need QA with credentials.
 - Credentials come **only** from environment variables (Firebase service account as base64). The real
   service account JSON lives outside the repo. Never add `.env`, IDs, tokens or keys to git.
 - WP6 adds optional `FIREBASE_STORAGE_BUCKET`: when empty, `nombreBucket()` uses
@@ -166,7 +170,9 @@ to the API.
 ## API contract and evidence
 
 - `backend/openapi.yaml` → Swagger UI at `/docs/` (302/301 to `/docs/`), spec at `/openapi.json`.
-- `docs/API_CONTRACT.md` documents Fase 1 endpoints; it must be extended in WP9 for Fase 2.
+- `docs/API_CONTRACT.md` documents Fase 1 endpoints only; the Fase 2 endpoints (minutas,
+  clientes, usuarios, metricas) still need to be added in WP9, together with `openapi.yaml`
+  and the Postman collection.
 - `backend/postman/SAGO.postman_collection.json` is the exported collection (variable `token` empty).
 - `docs/EVIDENCIAS.md` indexes Fase 1 evidence. Two screenshots are still pending because they require
   a logged-in session: `docs/evidencias/fase-1/render-servicio.png` (Render dashboard) and
@@ -180,20 +186,22 @@ to the API.
   by Jonathan Garcia Martinez `<alu.23131213@correo.itlalaguna.edu.mx>`. Git identity is configured
   locally in this repo only. Check `git rev-list --count HEAD` for the current commit count.
 - Tag `v0.2.0-fase1` marks `a98bf`. Target tag for Fase 2 is `v0.3.0-fase2` (not created).
-- Remote branches (verified with `git ls-remote --heads origin`): WP6 is present on `sagochapu`,
-  `feature/datos-seguros` and `CopiaHugo`; `jonycopia` at `0a7715`; `master` at `1df968`; plus
-  `Rayocopia` and `copia-main`. Local branches are `master`, `sagochapu`, `feature/datos-seguros`
-  and `CopiaHugo`; `feature/datos-seguros` was merged into `sagochapu` with `--ff-only`, and
-  `sagochapu` was merged into `CopiaHugo` with `--ff-only` on 2026-11-24.
-- WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo` with
-  the user's explicit authorization. No push to `master` was made.
+- Remote branches (verified with `git ls-remote --heads origin`): WP6/WP7/WP8 code is present on
+  `sagochapu` and `CopiaHugo`; `feature/datos-seguros` still has only WP6 at `3f6b4d2`;
+  `feature/api-catalogos` now exists; `jonycopia` at `0a7715`; `master` at `1df968`; plus
+  `Rayocopia` and `copia-main`. Local branches are `master`, `sagochapu`, `CopiaHugo` and
+  `feature/datos-seguros`. On 2026-11-29 the user chose to discard a local `.idea`-only commit
+  and fast-forward `sagochapu` from `CopiaHugo` with `--ff-only`.
+- WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo`;
+  WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. No push to `master` was made.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
   templates. The plan proposes Git Flow (`main`/`develop`/`feature/*`); until it exists, don't push,
-  rewrite history or create release branches without the user's confirmation. The WP6 pushes were
-  explicitly confirmed; the plan's merge order is still
-  `feature/datos-seguros` → `feature/api-minutas` → `feature/api-catalogos` → `feature/contrato-fase2`.
+  rewrite history or create release branches without the user's confirmation. Pushes and the
+  `--hard` reset on 2026-11-29 were explicitly confirmed. The plan's merge order is still
+  `feature/datos-seguros` → `feature/api-minutas` → `feature/api-catalogos` → `feature/contrato-fase2`,
+  although WP7/WP8 reached `CopiaHugo` directly and were later pulled into `sagochapu`.
 - Full WP ownership and merge details remain in `docs/FASE_2_PLAN.md` §3.
 
 ## Before finishing a change
