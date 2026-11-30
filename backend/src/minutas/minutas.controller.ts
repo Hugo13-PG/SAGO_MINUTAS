@@ -56,13 +56,18 @@ export function crearMinutasController({ service, subirFoto }: DependenciasMinut
         throw new HttpError(400, "VALIDATION_ERROR", "El archivo foto es obligatorio");
       }
 
-      const url = await subirFoto.subir(idDe(req.params.id), {
+      const id = idDe(req.params.id);
+      // Validar antes de subir: de lo contrario queda un objeto huerfano en Storage si la
+      // minuta no existe (guardarFotoUrl solo lo descubre despues de la escritura).
+      await service.obtener(id);
+
+      const url = await subirFoto.subir(id, {
         buffer: req.file.buffer,
         originalname: req.file.originalname,
         mimetype: req.file.mimetype,
         size: req.file.size,
       });
-      const minuta = await service.guardarFotoUrl(idDe(req.params.id), url);
+      const minuta = await service.guardarFotoUrl(id, url);
       res.status(200).json({ minuta });
     },
   };

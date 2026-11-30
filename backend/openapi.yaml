@@ -187,9 +187,9 @@ paths:
                     clienteNombre: "Acme"
                     vendedorId: "usr-1"
                     vendedorNombre: "Juan Perez"
-                    fecha: "2026-11-24"
+                    fecha: "24/11/2026"
                     fechaISO: "2026-11-24"
-                    hora: "09:30"
+                    hora: "09:30:00"
                     detalles: "Revision de llantas"
                     actividades:
                       talachear: true
@@ -260,6 +260,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
   "/api/v1/minutas/{id}":
@@ -325,6 +327,8 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
   "/api/v1/minutas/{id}/foto":
@@ -431,6 +435,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
   "/api/v1/clientes/{id}":
@@ -493,6 +499,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
     delete:
@@ -582,6 +590,8 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "409":
           $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
         "500":
           $ref: "#/components/responses/InternalError"
   "/api/v1/usuarios/{uid}":
@@ -785,14 +795,16 @@ components:
           nullable: true
         fecha:
           type: string
-          example: "2026-11-24"
+          description: Formato legacy de respuesta. La entrada acepta `yyyy-mm-dd` o `dd/mm/yyyy`.
+          example: "24/11/2026"
         fechaISO:
           type: string
           nullable: true
           example: "2026-11-24"
         hora:
           type: string
-          example: "09:30"
+          description: La API normaliza la salida a `HH:mm:ss`; la entrada acepta `HH:mm`.
+          example: "09:30:00"
         detalles:
           type: string
         actividades:
@@ -804,9 +816,11 @@ components:
           nullable: true
           format: uri
         ubicacion:
+          type: object
+          nullable: true
+          description: "null cuando la minuta no tiene coordenadas ni texto de ubicacion."
           allOf:
             - $ref: "#/components/schemas/UbicacionMinuta"
-          nullable: true
         createdAt:
           type: string
           format: date-time

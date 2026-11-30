@@ -509,14 +509,15 @@ describe("POST /api/v1/minutas/:id/foto", () => {
     expect(llamadas).toHaveLength(0);
   });
 
-  it("minuta inexistente responde 404", async () => {
-    const { app } = crearApp();
+  it("minuta inexistente responde 404 sin subir el archivo a Storage", async () => {
+    const { app, llamadas } = crearApp();
     const res = await request(app)
       .post("/api/v1/minutas/no-existe/foto")
       .set(BEARER)
       .attach("foto", Buffer.alloc(16), { filename: "foto.png", contentType: "image/png" });
 
     expect(res.status).toBe(404);
+    expect(llamadas).toHaveLength(0);
   });
 });
 

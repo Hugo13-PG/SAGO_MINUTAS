@@ -55,9 +55,9 @@ Authorization: Bearer <Firebase ID token>
 | DELETE | `/api/v1/usuarios/{uid}` | Bearer | gerente | Baja lógica (`activo: false`) |
 | GET | `/api/v1/metricas/resumen` | Bearer | gerente | Totales por estatus, cliente y día |
 
-Hay **14 endpoints de negocio** además de `health` y los dos de autenticación. El plan original
-hablaba de 13; la diferencia es que el catálogo de usuarios expone `GET`, `POST` y `DELETE` por
-separado. Se documenta lo que el código realmente implementa.
+Hay **14 endpoints de negocio** además de `health` y los dos de autenticación. El plan indicaba
+13; el código implementa 14. Se documenta lo implementado y la diferencia queda registrada como
+desviación (el plan no enumera cuáles son esos 13).
 
 Cualquier otra ruta responde `404 NOT_FOUND`.
 
@@ -145,9 +145,9 @@ Respuesta `200`:
       "clienteNombre": "Acme",
       "vendedorId": "usr-1",
       "vendedorNombre": "Juan Perez",
-      "fecha": "2026-11-24",
+      "fecha": "24/11/2026",
       "fechaISO": "2026-11-24",
-      "hora": "09:30",
+      "hora": "09:30:00",
       "detalles": "Revision de llantas",
       "actividades": {
         "talachear": true,
@@ -183,6 +183,10 @@ Request mínimo:
 
 Campos opcionales: `clienteId`, `vendedorId`, `detalles` (máx. 2000), `actividades`,
 `latitud` (-90..90), `longitud` (-180..180), `ubicacionTexto` (máx. 300).
+
+La entrada acepta `fecha` en `yyyy-mm-dd` o `dd/mm/yyyy` y `hora` en `HH:mm` o `HH:mm:ss`.
+La respuesta normaliza `fecha` a `dd/mm/yyyy` (campo legacy), expone la versión ISO en `fechaISO`
+y normaliza `hora` a `HH:mm:ss`.
 
 Respuesta `201`: `{ "minuta": { ... } }` con `estatus: "Pendiente"`.
 
@@ -372,9 +376,9 @@ Todas las respuestas fallidas tienen la misma forma:
 | `cliente` / `vendedor` | string \| null | Campos heredados |
 | `clienteId` / `vendedorId` | string \| null | Referencias normalizadas |
 | `clienteNombre` / `vendedorNombre` | string \| null | Nombres legibles |
-| `fecha` | string | `yyyy-mm-dd` o `dd/mm/yyyy` |
+| `fecha` | string | `dd/mm/yyyy` en respuestas (formato legacy); la entrada acepta `yyyy-mm-dd` o `dd/mm/yyyy` |
 | `fechaISO` | string \| null | `yyyy-mm-dd` normalizado |
-| `hora` | string | `HH:mm` o `HH:mm:ss` |
+| `hora` | string | `HH:mm:ss` en respuestas; la entrada acepta `HH:mm` o `HH:mm:ss` |
 | `detalles` | string | Texto libre |
 | `actividades` | objeto | `talachear`, `semaforear`, `recolectarDesecho`, `recolectarRenovado` |
 | `estatus` | enum | `Pendiente`, `Autorizado`, `Rechazado` |

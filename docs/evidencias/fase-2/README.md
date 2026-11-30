@@ -61,12 +61,13 @@ cuerpo `401`.
 ## 3. Cómo se generaron
 
 ```powershell
-# 1. Compilar y arrancar sin credenciales
-cd backend
+# 1. Compilar y arrancar sin credenciales (terminal 1)
+Push-Location backend
 npm.cmd run build
 $env:PORT="3010"; $env:NODE_ENV="test"; node dist/server.js
+Pop-Location
 
-# 2. Capturar (desde la raíz del repo)
+# 2. Capturar (terminal 2, desde la raíz del repo)
 $dir  = "docs\evidencias\fase-2\api"
 $base = "http://127.0.0.1:3010"
 
@@ -80,18 +81,43 @@ curl.exe -s --noproxy "*" -D "$dir\docs-headers.txt" -o NUL "$base/docs"
 curl.exe -s --noproxy "*" -D "$dir\docs-slash-headers.txt" -o NUL "$base/docs/"
 curl.exe -s --noproxy "*" -D "$dir\cors-headers.txt" -o NUL -H "Origin: http://localhost:5173" "$base/health"
 
-# 3. Tests
-npm.cmd test 2>&1 | Out-File -Encoding utf8 -Append docs\evidencias\fase-2\tests.txt
+# 3. Tests (desde backend; la salida se guarda en la raíz)
+Push-Location backend
+npm.cmd test 2>&1 | Out-File -Encoding utf8 ..\docs\evidencias\fase-2\tests.txt
+Pop-Location
 ```
 
-## 4. Seguridad
+## 4. Colección Postman
+
+`backend/postman/SAGO.postman_collection.json` tiene 24 requests en 6 carpetas. Los dos requests
+que adjuntan archivo usan la variable `fixturesDir` (valor por defecto
+`backend/postman/fixtures/`, relativa al directorio de ejecución):
+
+- `foto-valida.png`: PNG 1×1 para `POST /api/v1/minutas/{id}/foto` (espera `200`).
+- `svg-rechazado.svg`: fixture no raster para la evidencia de `415`.
+
+Ejecutar desde la raíz del repo, con `token` y `minutaId` reales:
+
+```powershell
+npx.cmd newman run backend/postman/SAGO.postman_collection.json `
+  --env-var "token=..." --env-var "minutaId=..."
+```
+
+Si se ejecuta desde `backend/postman`, hay que sobrescribir `fixturesDir=fixtures/`:
+
+```powershell
+npx.cmd newman run SAGO.postman_collection.json `
+  --env-var "fixturesDir=fixtures/" --env-var "token=..." --env-var "minutaId=..."
+```
+
+## 5. Seguridad
 
 - No se capturó ningún Firebase ID token, llave de service account ni base64.
 - La colección Postman mantiene `token` y `tokenOperador` vacíos.
 - `.env`, `backend/.env`, `backend/backups/` y `*firebase-adminsdk*.json` siguen fuera de git.
 - Las capturas de `openapi.json` no contienen credenciales: solo el contrato público.
 
-## 5. Pendiente para cerrar la Fase 2
+## 6. Pendiente para cerrar la Fase 2
 
 1. Desplegar WP6/WP7/WP8 (y el contrato de WP9) en Render y verificar `/docs/` en producción.
 2. Compilar y desplegar `firestore.rules` y `storage.rules` con Firebase CLI.

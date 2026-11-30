@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "8a2f0c31-9b7d-4a10-b6f2-0d3e6f7a1c22",
     "name": "SAGO Minutas API — Fase 2",
-    "description": "API de SAGO Minutas, Fase 2 (identidad + minutas + catalogos + metricas). Fuente de verdad: backend/openapi.yaml. La variable `token` es un Firebase ID token (user.getIdToken()), NO el idToken crudo de Google. `tokenOperador` es opcional y solo sirve para probar 403.",
+    "description": "API de SAGO Minutas, Fase 2 (identidad + minutas + catalogos + metricas). Fuente de verdad: backend/openapi.yaml. La variable `token` es un Firebase ID token (user.getIdToken()), NO el idToken crudo de Google. `tokenOperador` es opcional y solo sirve para probar 403. Ejecutar newman desde la raiz del repo: `npx.cmd newman run backend/postman/SAGO.postman_collection.json`. Los fixtures se resuelven con la variable `fixturesDir`, relativa al directorio de ejecucion.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -35,6 +35,12 @@
       "key": "usuarioUid",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "fixturesDir",
+      "value": "backend/postman/fixtures/",
+      "type": "string",
+      "description": "Ruta a los fixtures, relativa al directorio desde donde se ejecuta newman (por defecto, la raiz del repo)."
     }
   ],
   "item": [
@@ -468,7 +474,7 @@
                 {
                   "key": "foto",
                   "type": "file",
-                  "src": []
+                  "src": "{{fixturesDir}}foto-valida.png"
                 }
               ]
             }
@@ -1300,7 +1306,7 @@
                 {
                   "key": "foto",
                   "type": "file",
-                  "src": "fixtures/svg-rechazado.svg"
+                  "src": "{{fixturesDir}}svg-rechazado.svg"
                 }
               ]
             }
