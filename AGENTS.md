@@ -8,8 +8,9 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` is the overall roadmap and scoring plan — it describes the
 **target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
 
-**Last verified against the repo:** 2026-11-29 (WP9 branch `feature/contrato-fase2`; check `git log -1`
-for the current HEAD, since this file is versioned too).
+**Last verified against the repo:** 2026-11-29 (WP9 branch `feature/contrato-fase2`, HEAD `db4f6ad`;
+check `git log -1` for the current HEAD, since this file is versioned too). The audit-fix commit
+`db4f6ad` is local only: the branch is 1 commit ahead of `origin/feature/contrato-fase2`.
 
 ## Phase status
 
@@ -17,7 +18,7 @@ for the current HEAD, since this file is versioned too).
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented; `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
+| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, unpushed); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
 | Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -32,7 +33,18 @@ Storage uploads via `getBucket()`. WP8 adds `backend/src/clientes/`, `backend/sr
 and `/api/v1/metricas` in `app.ts`. WP9 (2026-11-29) expanded `backend/openapi.yaml` to
 `0.3.0-fase2` (12 paths, 14 business operations, 20 schemas, `409`/`415` responses), rewrote
 `docs/API_CONTRACT.md` for Fase 2, expanded the Postman collection to 24 requests in 6 folders and
-added `docs/evidencias/fase-2/`. **Fase 2 is still not closed**: `migrar:apply` has **not** been
+added `docs/evidencias/fase-2/`.
+
+A `bug-hunter` audit of WP9 found 10 confirmed bugs (1 high: `fecha` was documented as ISO while
+the API returns `dd/mm/yyyy`); all were fixed in local commit `db4f6ad`: real response formats in
+the contract, `Minuta.ubicacion` with `type: object` + `nullable: true` + `allOf`, `413` on every
+JSON-body endpoint, photo upload validating the minuta before writing to Storage (with regression
+test), a real PNG fixture plus `fixturesDir` variable for Postman, and regenerated evidence. WP9's
+deliverables are complete, but two items of its "QA final" (production `/docs` and active rules)
+still depend on deploy/credentials; the collection has not been run with newman or a real token and
+no strict OpenAPI validator has been installed.
+
+**Fase 2 is still not closed**: `migrar:apply` has **not** been
 executed, so no data has been changed yet. The rules are prepared locally but **not deployed**;
 activate them only at the end of Fase 2 as documented in `docs/MODELO_DATOS.md`. The task-8
 deviation (legacy users have no `uid`/email to assign) is documented there too, and the tag
@@ -87,15 +99,20 @@ On Windows with PowerShell execution policy blocking `npm.ps1`, use `npm.cmd` / 
   tests). They pass from `backend/` and from the repo root via
   `node backend/node_modules/vitest/vitest.mjs run --root backend`.
 - Verified 2026-11-29 on `sagochapu` after integrating `CopiaHugo`: `npm install` (adds `multer`),
-  `typecheck`, `typecheck:scripts`, `build` and `npm test` (104 tests). Earlier verification on
+  `typecheck`, `typecheck:scripts`, `build` and `npm test` (104 tests). Re-verified 2026-11-29 on
+  `feature/contrato-fase2` (`db4f6ad`) after the WP9 fixes: same four checks, `git diff --check`
+  clean and the local server `/openapi.json` regenerating evidence byte-for-byte from `openapi.yaml`.
+  Earlier verification on
   `CopiaHugo`: `createApp()` boots without Firebase credentials and protects the new routes with
   401. `migrar:dry-run` was executed against real Firebase with `GOOGLE_APPLICATION_CREDENTIALS`
   pointing to the service account outside the repo; it reported 4 usuarios, 2 clientes,
   7 minutas, 6 fotos pendientes, 0 fotos omitidas, 4 usuarios saneados, and wrote nothing.
   Still unverified: `migrar:apply`, compiling the rules with Firebase CLI (not installed), the
-  public photo URL in Storage, and the deployment of WP6/WP7/WP8 on Render.
+  public photo URL in Storage, the deployment of WP6/WP7/WP8/WP9 on Render, running the Postman
+  collection with newman and a real token, and strict OpenAPI validation.
 - Deployed on Render as service `sago-api`, connected to branch `CopiaHugo`. WP6 was merged into
-  `CopiaHugo` on 2026-11-24, WP7 on 2026-11-25 and WP8 on 2026-11-29; **deployment of any of
+  `CopiaHugo` on 2026-11-24, WP7 on 2026-11-25 and WP8 on 2026-11-29; WP9 lives only on
+  `feature/contrato-fase2` and has not been merged into `CopiaHugo`. **Deployment of any of
   them has not been verified yet**. Verified live on Fase 1: `/health`, `/docs/`, `/openapi.json`,
   `401` without token, `400` on invalid body, CORS. The WP7 photo upload is tested with a fake
   uploader only; the real Firebase Storage write and public URL still need QA with credentials.
@@ -174,13 +191,18 @@ to the API.
 
 - `backend/openapi.yaml` → Swagger UI at `/docs/` (302/301 to `/docs/`), spec at `/openapi.json`.
   Version `0.3.0-fase2`: 12 paths and 20 schemas covering health, auth, minutas, clientes,
-  usuarios and metricas, with `409 CONFLICT` and `415 UNSUPPORTED_MEDIA_TYPE`.
+  usuarios and metricas, with `409 CONFLICT`, `413 PAYLOAD_TOO_LARGE` on every JSON-body endpoint
+  and `415 UNSUPPORTED_MEDIA_TYPE`. Response examples use the real formats (`fecha`
+  `dd/mm/yyyy`, `fechaISO` `yyyy-mm-dd`, `hora` `HH:mm:ss`); `Minuta.ubicacion` is explicitly nullable.
 - `docs/API_CONTRACT.md` documents Fase 1 and Fase 2 in prose (17 endpoints, roles, payloads,
   pagination, error codes and models); `openapi.yaml` always wins on discrepancies.
 - `backend/postman/SAGO.postman_collection.json` is the exported collection: 6 folders
   (Health, Auth, Minutas, Catalogos, Metricas, Negativos), 24 requests, variables `baseUrl`,
-  `token`, `tokenOperador`, `minutaId`, `clienteId` and `usuarioUid`; tokens stay empty.
-  `backend/postman/fixtures/svg-rechazado.svg` backs the `415` negative test.
+  `token`, `tokenOperador`, `minutaId`, `clienteId`, `usuarioUid` and `fixturesDir`; tokens stay
+  empty. `backend/postman/fixtures/foto-valida.png` is attached by the photo request and
+  `backend/postman/fixtures/svg-rechazado.svg` backs the `415` negative test. Both `src` fields use
+  `{{fixturesDir}}`, relative to the CWD; run newman from the repo root or override the variable.
+  The collection has not been executed with newman or a real token.
 - `docs/EVIDENCIAS.md` indexes Fase 1 evidence and links `docs/evidencias/fase-2/README.md`.
   Two Fase 1 screenshots are still pending because they require a logged-in session:
   `docs/evidencias/fase-1/render-servicio.png` (Render dashboard) and
@@ -204,7 +226,9 @@ to the API.
   2026-11-29). On 2026-11-29 the user chose to discard a local `.idea`-only commit and
   fast-forward `sagochapu` from `CopiaHugo` with `--ff-only`.
 - WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo`;
-  WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. No push to `master` was made.
+  WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. WP9 commit `4578d49` was pushed to
+  `origin/feature/contrato-fase2`; the audit-fix commit `db4f6ad` is local only (branch ahead 1).
+  No PR, no merge into `CopiaHugo` and no push to `master` were made for WP9.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
@@ -221,7 +245,9 @@ to the API.
 2. Backend: `npm run typecheck` → `npm run typecheck:scripts` → `npm run build` → `npm test`
    inside `backend/`; `npm run migrar:dry-run` only when Firebase credentials are available.
 3. Web: `npm run lint` → `npm run build` inside `app/web`.
-4. Never commit `.idea/misc.xml`, `.env`, service accounts, tokens, generated `dist/` or
+4. After changing `backend/openapi.yaml`, regenerate `docs/evidencias/fase-2/api/openapi.json`
+   from `/openapi.json` so the snapshot matches the final contract.
+5. Never commit `.idea/misc.xml`, `.env`, service accounts, tokens, generated `dist/` or
    `backend/backups/`. The root `.gitignore` covers `node_modules/`, `dist/`, `.env*`,
    `firebase-adminsdk*.json` and `backend/backups/`; update it if a new dependency needs another
    ignore rule.
