@@ -9,8 +9,8 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 **target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
 
 **Last verified against the repo:** 2026-11-29 (WP9 branch `feature/contrato-fase2`, HEAD `db4f6ad`;
-check `git log -1` for the current HEAD, since this file is versioned too). The audit-fix commit
-`db4f6ad` is local only: the branch is 1 commit ahead of `origin/feature/contrato-fase2`.
+check `git log -1` for the current HEAD, since this file is versioned too). The WP9 fixes
+(`db4f6ad`) and this documentation update were pushed to `origin/feature/contrato-fase2`.
 
 ## Phase status
 
@@ -18,7 +18,7 @@ check `git log -1` for the current HEAD, since this file is versioned too). The 
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, unpushed); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
+| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, pushed to `feature/contrato-fase2`); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
 | Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -36,7 +36,7 @@ and `/api/v1/metricas` in `app.ts`. WP9 (2026-11-29) expanded `backend/openapi.y
 added `docs/evidencias/fase-2/`.
 
 A `bug-hunter` audit of WP9 found 10 confirmed bugs (1 high: `fecha` was documented as ISO while
-the API returns `dd/mm/yyyy`); all were fixed in local commit `db4f6ad`: real response formats in
+the API returns `dd/mm/yyyy`); all were fixed in commit `db4f6ad` (pushed): real response formats in
 the contract, `Minuta.ubicacion` with `type: object` + `nullable: true` + `allOf`, `413` on every
 JSON-body endpoint, photo upload validating the minuta before writing to Storage (with regression
 test), a real PNG fixture plus `fixturesDir` variable for Postman, and regenerated evidence. WP9's
@@ -227,8 +227,8 @@ to the API.
   fast-forward `sagochapu` from `CopiaHugo` with `--ff-only`.
 - WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo`;
   WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. WP9 commit `4578d49` was pushed to
-  `origin/feature/contrato-fase2`; the audit-fix commit `db4f6ad` is local only (branch ahead 1).
-  No PR, no merge into `CopiaHugo` and no push to `master` were made for WP9.
+  `origin/feature/contrato-fase2`, together with the audit fixes `db4f6ad` and the docs commit
+  `55b1279`. No PR, no merge into `CopiaHugo` and no push to `master` were made for WP9.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
