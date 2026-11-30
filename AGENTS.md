@@ -18,7 +18,7 @@ check `git log -1` for the current HEAD, since this file is versioned too). The 
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, pushed to `feature/contrato-fase2`); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
+| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, pushed to `feature/contrato-fase2` and `sagochapu`); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
 | Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -111,8 +111,9 @@ On Windows with PowerShell execution policy blocking `npm.ps1`, use `npm.cmd` / 
   public photo URL in Storage, the deployment of WP6/WP7/WP8/WP9 on Render, running the Postman
   collection with newman and a real token, and strict OpenAPI validation.
 - Deployed on Render as service `sago-api`, connected to branch `CopiaHugo`. WP6 was merged into
-  `CopiaHugo` on 2026-11-24, WP7 on 2026-11-25 and WP8 on 2026-11-29; WP9 lives only on
-  `feature/contrato-fase2` and has not been merged into `CopiaHugo`. **Deployment of any of
+  `CopiaHugo` on 2026-11-24, WP7 on 2026-11-25 and WP8 on 2026-11-29; WP9 is present on
+  `feature/contrato-fase2` and `sagochapu` (fast-forward merge, both pushed) but has not been
+  merged into `CopiaHugo`. **Deployment of any of
   them has not been verified yet**. Verified live on Fase 1: `/health`, `/docs/`, `/openapi.json`,
   `401` without token, `400` on invalid body, CORS. The WP7 photo upload is tested with a fake
   uploader only; the real Firebase Storage write and public URL still need QA with credentials.
@@ -228,7 +229,9 @@ to the API.
 - WP6 was pushed to `origin/sagochapu`, `origin/feature/datos-seguros` and `origin/CopiaHugo`;
   WP7/WP8 reached `sagochapu` by merging `origin/CopiaHugo`. WP9 commit `4578d49` was pushed to
   `origin/feature/contrato-fase2`, together with the audit fixes `db4f6ad` and the docs commit
-  `55b1279`. No PR, no merge into `CopiaHugo` and no push to `master` were made for WP9.
+  `55b1279`. On 2026-11-29 WP9 was fast-forward merged into `sagochapu` (from `9bca9e2` to
+  `41310fe`) and pushed to `origin/sagochapu`. No PR, no merge into `CopiaHugo` and no push to
+  `master` were made for WP9.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
