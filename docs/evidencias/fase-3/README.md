@@ -63,9 +63,16 @@ La URL de la API y el Web client ID se pueden sobrescribir sin editar archivos:
 ```
 
 - `API_BASE_URL` por defecto: `https://sago-api.onrender.com/api/v1/`.
-- `GOOGLE_WEB_CLIENT_ID` por defecto: vacío; el login devuelve `CONFIG_GOOGLE` hasta pasarlo.
-- `app/google-services.json` no contiene `oauth_client` Web; por eso el client ID se pasa por
-  propiedad de Gradle y **no** se commitea.
+- `GOOGLE_WEB_CLIENT_ID` se toma de `googleWebClientId` en `gradle.properties` (valor público real
+  del proyecto); con la propiedad vacía, el login devuelve `CONFIG_GOOGLE`.
+- `app/google-services.json` ya incluye `oauth_client` (Android tipo 1 y Web tipo 3) tras registrar
+  el SHA-1 de debug el 2026-12-01. Cada integrante debe registrar su propio SHA-1 para probar el
+  login.
+
+> **Actualización de integración (2026-12-01):** WP10 se mergeó en `CopiaHugo` (`6cd4e`) y se
+> corrigió la configuración perdida en el merge: `googleWebClientId` volvió a `gradle.properties` y
+> `google-services.json` se regeneró con el SHA-1 de debug (`371bd227…`) y el cliente Web. El SHA-1
+> es de esta máquina; no sustituye la prueba en otro equipo.
 
 `tests.txt` se generó ejecutando esos tres comandos y `git diff --check` desde la raíz del repo y
 guardando la salida real. El resumen de tests se leyó de `app/build/test-results/testDebugUnitTest`.
@@ -97,6 +104,6 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 ## 6. Seguridad
 
 - No se guardaron ID tokens, service accounts, claves ni `.env`.
-- El Web client ID de Google se pasa como propiedad de Gradle en la línea de comandos; el valor
-  por defecto commiteado es vacío.
+- El Web client ID de Google es un identificador público y se versiona en `gradle.properties`
+  (`googleWebClientId`); se puede sobrescribir con `-PgoogleWebClientId=...`. No es un secreto.
 - No se capturearon pantallas autenticadas de Firebase, Render ni Storage.

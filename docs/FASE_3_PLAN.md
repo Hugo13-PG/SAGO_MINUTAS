@@ -317,6 +317,18 @@ CopiaHugo
 
 ### WP10 — Base de proyecto, dependencias y decisión de paquete
 
+> **Estado real (2026-12-01): WP10 está implementado y mergeado en `CopiaHugo` (`6cd4e`).**
+> Lo entregado difiere del objetivo de abajo en tres puntos deliberados:
+> 1. **No se renombró el árbol de paquetes**: sigue en `com.example.sgominutas` (namespace y
+>    `applicationId`). El renombre a `com.sago.minutas` queda pendiente.
+> 2. La propiedad de Gradle para el Web client ID es **`googleWebClientId`** y su valor público
+>    está en `gradle.properties`; no existe `SAGO_WEB_CLIENT_ID`.
+> 3. Room, WorkManager, Coil, AppCompat y `coreLibraryDesugaring` **no** se añadieron: se difieren
+>    a Fase 4 para reducir el riesgo.
+>
+> La evidencia y el detalle están en `docs/evidencias/fase-3/README.md`. Los pasos siguientes se
+> conservan como referencia del objetivo original.
+
 **Objetivo:** que el proyecto compile con Hilt, KSP y las librerías nuevas **sin tocar todavía la
 lógica de las pantallas**.
 
@@ -343,9 +355,9 @@ android {
     }
     defaultConfig {
         applicationId = "com.example.sgominutas"   // se conserva: google-services.json
-        buildConfigField("String", "API_BASE_URL", "\"https://sago-api.onrender.com/\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://sago-api.onrender.com/api/v1/\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
-            "\"${project.findProperty("SAGO_WEB_CLIENT_ID") ?: ""}\"")
+            "\"${project.findProperty("googleWebClientId") ?: ""}\"")
     }
 }
 
@@ -631,8 +643,9 @@ fabricado) y otro de `SessionManager` con un `DataStore` temporal. Sin red real.
 1. En Firebase Console → Authentication → Sign-in method, el proveedor **Google** debe estar
    habilitado.
 2. Copiar el **Web client ID** de Firebase Console → Authentication → Google → *Web SDK
-   configuration* (o de Google Cloud Console → Credentials) al `gradle.properties` **local** como
-   `SAGO_WEB_CLIENT_ID=...`. Es un identificador público, pero se mantiene fuera del código.
+   configuration* (o de Google Cloud Console → Credentials) a `gradle.properties` como
+   `googleWebClientId=...` (ya está el valor real del proyecto; es un identificador público). Se
+   puede sobrescribir con `-PgoogleWebClientId=...`.
 3. Registrar el **SHA-1 de debug** (`keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore`)
    en la app Android de Firebase. Sin SHA-1, Credential Manager devuelve error de configuración.
 
@@ -885,9 +898,12 @@ en el back stack.
 
 ### Checkpoint 1 — fin de WP10
 
-- [ ] `assembleDebug` en verde con Hilt/KSP y el árbol `com.sago.minutas`.
-- [ ] La app abre con `SagoTheme`; `loginscreen.kt` ya no declara un paquete incorrecto.
-- [ ] `AndroidManifest` tiene `INTERNET`; `BuildConfig.API_BASE_URL` existe.
+- [x] `assembleDebug` en verde con Hilt/KSP (árbol real: `com.example.sgominutas`; el renombre a
+      `com.sago.minutas` sigue pendiente).
+- [x] La app abre con `SagoTheme`; `loginscreen.kt` fue eliminado y sustituido por `auth/ui/`.
+- [x] `AndroidManifest` tiene `INTERNET`; `BuildConfig.API_BASE_URL` existe.
+- [x] `BuildConfig.GOOGLE_WEB_CLIENT_ID` se llena desde `googleWebClientId` en `gradle.properties`.
+- [ ] Pendiente: renombrar el árbol/namespace a `com.sago.minutas` sin tocar `applicationId`.
 
 ### Checkpoint 2 — fin de WP11 + WP12
 
