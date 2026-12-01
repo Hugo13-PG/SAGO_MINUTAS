@@ -5,8 +5,9 @@ Documento legible para los clientes (Android en Fase 3, panel web en Fase 6).
 La **fuente de verdad** es `backend/openapi.yaml`; este archivo es su resumen en prosa.
 Si hay diferencia, prevalece `openapi.yaml`.
 
-Estado: **Fase 2** — identidad, minutas, clientes, usuarios y métricas.
-Quedan pendientes el despliegue de reglas, `migrar:apply` y la verificación en producción.
+Estado: **Fase 2 cerrada** — identidad, minutas, clientes, usuarios y métricas.
+Reglas de Firestore/Storage e índices desplegados, migración aplicada, QA newman en producción
+(2026-11-30/12-01) y `ADMIN_EMAILS=qa@sagominutas.test` configurado en Render.
 
 ## 1. URL base
 

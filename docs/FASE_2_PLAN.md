@@ -244,15 +244,18 @@ Checkpoints funcionales de la fase:
 - [x] `GET /metricas/resumen`. (QA newman 2026-11-30)
 - [x] Subida de foto a Storage con `fotoUrl`. (`200` + `fotoUrl`; con `storage.rules`
   desplegadas el 2026-12-01 el `GET` público responde `200`)
-- [ ] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos **desplegados**.
-  (`storage.rules` desplegadas el 2026-12-01; falta `firestore:rules,firestore:indexes` al cierre
-  y verificar el rechazo de escritura directa.)
+- [x] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos **desplegados**.
+  (2026-12-01: `cloud.firestore` → ruleset `39374cb3…`, 3 índices de `minutas`; lectura y escritura
+  anónima `403`; evidencia en `docs/evidencias/fase-2/reglas-desplegadas.txt`.)
 - [x] Datos migrados: sin `contrasena`, fotos en Storage, backup exportado. (9/2/8/5, 2026-11-30)
-- [x] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado. (24/24 requests, 48/48 aserciones)
-- [ ] Los 3 integrantes con commits y revisiones cruzadas. (pendiente de confirmar)
-- [ ] Tests y typecheck en verde **y reglas activas verificadas**. (tests `104/104` en verde;
-  `storage.rules` activas; `firestore.rules`/índices pendientes)
-- [ ] Tag `v0.3.0-fase2`.
+- [x] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado. (24/24 requests, 48/48 aserciones;
+  Redocly lint: contrato válido, 3 warnings)
+- [x] Los 3 integrantes con commits. (`Hugo13-PG`, `jonathangmtz05`, `bryan171005`)
+- [ ] Revisiones cruzadas formales en GitHub. (los PR #1–#6 se fusionaron sin reviews registradas)
+- [x] Tests y typecheck en verde **y reglas activas verificadas**. (tests `104/104`; `storage.rules`
+  y `firestore.rules` activas; Admin SDK sigue leyendo; Render `/health` `200`)
+- [x] `ADMIN_EMAILS` fijado en Render. (`qa@sagominutas.test`, 2026-12-01; redeploy verificado)
+- [x] Tag `v0.3.0-fase2`.
 
 ---
 

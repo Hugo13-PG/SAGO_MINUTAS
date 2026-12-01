@@ -119,8 +119,10 @@ Los usuarios nuevos siguen creándose por `uid` con el flujo de Fase 1, que resp
 ## Reglas e índices
 
 - `backend/firestore.rules`: `allow read, write: if false` para todo. El backend usa
-  Admin SDK y no está sujeto a reglas.
+  Admin SDK y no está sujeto a reglas. Desplegado el 2026-12-01 (ruleset `39374cb3…`); el cliente
+  directo recibe `403`.
 - `backend/storage.rules`: lectura pública en `fotos/**`, escritura denegada al cliente.
+  Desplegado el 2026-12-01 (ruleset `0eafc3bf…`); `fotoUrl` público responde `200`.
 - `backend/firebase.json`: apunta a ambos archivos y a `firestore.indexes.json`.
 - Índices compuestos de `minutas`: `estatus+fecha`, `clienteId+fecha`, `vendedorId+fecha`.
   Los dos últimos solo son útiles para documentos ya normalizados por la migración.
@@ -139,9 +141,10 @@ cerrarse; esa decisión queda registrada aquí.
   `docs/MODELO_DATOS.md`.
 - **Verificado:** `npm run typecheck`, `npm run typecheck:scripts`, `npm run build`, `npm test`
   (46/46) y `npm run migrar:dry-run` contra Firestore real (0 escrituras).
-- **Hecho:** `migrar:apply` (2026-11-30) y despliegue de `storage.rules` (2026-12-01; `fotoUrl`
-  público `200`). **Pendiente y deliberadamente diferido:** desplegar `firestore.rules` / índices
-  (rompe Android/web hasta Fase 3) y fijar `ADMIN_EMAILS` en Render.
+- **Hecho:** `migrar:apply` (2026-11-30), despliegue de `storage.rules` (2026-12-01; `fotoUrl`
+  público `200`) y despliegue de `firestore.rules` + índices (2026-12-01; ruleset `39374cb3…`,
+  lectura/escritura anónima `403`). `ADMIN_EMAILS=qa@sagominutas.test` configurado en Render
+  (2026-12-01; redeploy y login gerente `200` verificados).
 - **Excepción documentada:** la parte de "asignar `uid`" de la tarea 8 no se aplica a los 4
   usuarios legacy; ver la sección anterior.
 

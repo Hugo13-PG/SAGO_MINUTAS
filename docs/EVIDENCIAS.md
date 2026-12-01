@@ -88,5 +88,8 @@ curl.exe -s --max-time 120 -o "$dir\google-body-invalido-400.json" `
 Las evidencias de la Fase 2 (WP9: contrato, Postman y QA) viven en
 [`evidencias/fase-2/README.md`](evidencias/fase-2/README.md). Cubren el contrato de 12 paths,
 las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de `npm test`
-(104/104). Lo que exige credenciales (Render, reglas de Firestore/Storage, subida real de foto,
-`migrar:apply`) queda marcado como pendiente y sin capturas inventadas.
+(104/104). Desde el 2026-12-01 incluyen el despliegue real de `storage.rules`, `firestore.rules`
+e índices (`evidencias/fase-2/reglas-desplegadas.txt`), el QA newman contra Render
+(`evidencias/fase-2/newman-produccion.txt`) y la migración aplicada. Las capturas de consola
+siguen pendientes y no se inventaron. `ADMIN_EMAILS=qa@sagominutas.test` quedó configurado en
+Render el 2026-12-01 (redeploy y login gerente `200` verificados).

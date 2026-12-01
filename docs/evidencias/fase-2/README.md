@@ -1,13 +1,15 @@
 # Evidencias — Fase 2 (WP9)
 
-**Fecha:** 2026-11-29 (actualizado 2026-11-30)
+**Fecha:** 2026-11-29 (actualizado 2026-12-01)
 **Rama:** `CopiaHugo`
 **Servidores:** local `http://127.0.0.1:3010` y producción `https://sago-api.onrender.com`
 **Fuente de verdad del contrato:** `backend/openapi.yaml` (versión `0.3.0-fase2`)
 
 Este índice cubre lo que se puede demostrar sin credenciales de Firebase y, desde el 2026-11-30, el
-QA real contra Render (`newman-produccion.txt`). Las capturas que exigen consolas autenticadas
-(dashboard de Render y consola de Firebase) siguen pendientes y **no** se inventaron.
+QA real contra Render (`newman-produccion.txt`). El 2026-12-01 se desplegaron las reglas de
+`cloud.firestore` y los índices (`reglas-desplegadas.txt`), por lo que el acceso directo de
+Android/web queda rechazado. Las capturas que exigen consolas autenticadas (dashboard de Render y
+consola de Firebase) siguen pendientes y **no** se inventaron.
 
 ## 1. Índice
 
@@ -28,7 +30,7 @@ QA real contra Render (`newman-produccion.txt`). Las capturas que exigen consola
 | Subida real de foto | `newman-produccion.txt` | `POST …/foto` → `200` con `fotoUrl` y objeto escrito en el bucket | ✅ endpoint |
 | `fotoUrl` público | `storage.rules` desplegadas el 2026-12-01 | `GET` a la URL de Storage → `200` (antes `403`) | ✅ |
 | `storage.rules` | release `firebase.storage/sago-minutas.firebasestorage.app` → ruleset `0eafc3bf…` | Deploy verificado en Firebase | ✅ |
-| `firestore.rules` / índices | — | `firestore.rules` / índices desplegados | ⏳ pendiente (se dejan para el cierre; rompen Android/web hasta Fase 3) |
+| `firestore.rules` / índices | `reglas-desplegadas.txt` | `cloud.firestore` → ruleset `39374cb3…` (2026-12-01); 3 índices de `minutas`; lectura/escritura anónima `403` | ✅ |
 
 ## 2. Respuestas capturadas
 
@@ -134,11 +136,10 @@ relativo al CWD; si se ejecuta desde `backend/postman`, sobrescribirlo con
 
 ## 6. Pendiente para cerrar la Fase 2
 
-1. Fijar `ADMIN_EMAILS` en Render (`qa@sagominutas.test` u otro gerente): con la variable vacía, un
-   primer login de admin se guarda como `operador`, porque el `rol` de Firestore tiene prioridad.
-2. Desplegar al final `firestore:rules,firestore:indexes` y verificar que una escritura directa
-   desde cliente se rechaza (rompe Android/web hasta Fase 3).
-3. Capturas de consola (Render/Firebase) si la rúbrica las exige; no inventarlas.
-4. Crear el tag `v0.3.0-fase2` cuando la Definition of Done esté completa.
+1. Capturas de consola (Render/Firebase) si la rúbrica las exige; no inventarlas.
+2. Reviews formales de los PR en GitHub (los PR #1–#6 se fusionaron sin review registrada).
 
-Hecho el 2026-12-01: `storage.rules` desplegadas (`fotoUrl` responde `200`, antes `403`).
+Hecho el 2026-12-01: `storage.rules` desplegadas (`fotoUrl` responde `200`, antes `403`) y
+`firestore.rules` + índices desplegados (cliente anónimo `403`; ver `reglas-desplegadas.txt`).
+`ADMIN_EMAILS=qa@sagominutas.test` configurado en Render (redeploy verificado y login gerente
+`200`). Tag `v0.3.0-fase2` creado sobre el commit de cierre.
