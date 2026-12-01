@@ -6,7 +6,8 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `https://sago-api.onrender.com`.
 
 `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` is the overall roadmap and scoring plan — it describes the
-**target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
+**target**, not always the current code. Fase 2 is closed; the current phase is Fase 3, so read
+`docs/FASE_3_PLAN.md` (plan written, execution not started yet).
 
 **Last verified against the repo:** 2026-12-01 (branch `CopiaHugo`, HEAD `1e5d4` + the closure
 commit; check `git log -1` for the current HEAD, since this file is versioned too). On 2026-11-30
@@ -20,7 +21,7 @@ commit; check `git log -1` for the current HEAD, since this file is versioned to
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fases 3–7 — Android refactor, offline, extra, web, docs | Not started; Fase 3 plan ready in `docs/FASE_3_PLAN.md` | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
 `backend/src/config/storage.ts`, `firestore.rules`, `storage.rules`, `firebase.json`,
