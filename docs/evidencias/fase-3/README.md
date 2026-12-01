@@ -1,0 +1,102 @@
+# Evidencias — Fase 3 (WP10)
+
+**Fecha:** 2026-11-30
+**Rama:** `sagochapu`
+**Base:** `32861ca`
+**Alcance:** base arquitectónica Android y autenticación con Google/API. WP11 (minutas vía API)
+queda para la siguiente entrega.
+
+Esta carpeta contiene evidencia **local y reproducible**. No se capturó ningún Firebase ID token ni
+se inventaron capturas de Firebase, Render o Storage.
+
+## 1. Índice
+
+| Evidencia | Archivo | Qué demuestra | Estado |
+|---|---|---|---|
+| Compilación | `tests.txt` | `assembleDebug` con `EXIT_CODE=0` | ✅ |
+| Tests unitarios | `tests.txt` | 7 clases, **20 tests**, 0 fallos/errores | ✅ |
+| Lint | `tests.txt` | `lintDebug` con `EXIT_CODE=0` | ✅ |
+| Diff de whitespace | `tests.txt` | `git diff --check` con `EXIT_CODE=0` (solo avisos LF→CRLF de Git) | ✅ |
+| Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: requiere SHA-1 registrado y Web client ID |
+| Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP11 |
+
+## Correcciones posteriores a la revisión
+
+- `RestaurarSesionUseCase` conserva la sesión ante `NetworkError` y `UnknownError`.
+- Solo elimina la sesión ante `401 UNAUTHORIZED`.
+- Se añadieron 3 tests de regresión en `RestaurarSesionUseCaseTest`.
+- Las reglas de respaldo excluyen `datastore/` de nube y transferencia del dispositivo,
+  evitando que el Firebase ID token almacenado en DataStore se copie en un backup.
+
+## 2. Lo implementado en WP10
+
+- `@HiltAndroidApp` en `SagoApplication` y `MainActivity` convertido en host delgado con
+  `SagoTheme` + `SagoNavHost`.
+- Paquetes por feature: `auth/`, `navigation/`, `core/di`, `core/network`, `core/session`,
+  `core/ui/theme`. `uisago/screens/minutascreen.kt` queda como destino temporal hasta WP11.
+- `core/network`: `ApiClient`, `AuthInterceptor`, `ApiResult`, `safeApiCall` y decodificación del
+  sobre de error `{ "error": { "code", "message" } }`. Ante `401`, `AuthRepositoryImpl.me()`
+  renueva una vez el Firebase ID token y reintenta.
+- `core/session`: `SessionManager` con DataStore para token, uid, rol, nombre y email; logout
+  limpia la sesión, cierra Firebase Auth y llama a `ClearCredentialStateRequest`.
+- `auth`: Credential Manager + Google ID token → Firebase Auth → Firebase ID token → API;
+  `LoginViewModel`, `SessionViewModel`, casos de uso y tests unitarios.
+- Todos los textos nuevos del login/sesión están en `res/values/strings.xml`.
+- No hay `FirebaseFirestore` en `auth/`, `core/`, `navigation/` ni en el `MainActivity`.
+
+## 3. Cómo reproducir
+
+```powershell
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest
+.\gradlew.bat lintDebug
+git diff --check
+```
+
+La URL de la API y el Web client ID se pueden sobrescribir sin editar archivos:
+
+```powershell
+.\gradlew.bat assembleDebug `
+  -PapiBaseUrl="http://10.0.2.2:3000/api/v1/" `
+  -PgoogleWebClientId="..."
+```
+
+- `API_BASE_URL` por defecto: `https://sago-api.onrender.com/api/v1/`.
+- `GOOGLE_WEB_CLIENT_ID` por defecto: vacío; el login devuelve `CONFIG_GOOGLE` hasta pasarlo.
+- `app/google-services.json` no contiene `oauth_client` Web; por eso el client ID se pasa por
+  propiedad de Gradle y **no** se commitea.
+
+`tests.txt` se generó ejecutando esos tres comandos y `git diff --check` desde la raíz del repo y
+guardando la salida real. El resumen de tests se leyó de `app/build/test-results/testDebugUnitTest`.
+
+## 4. Decisiones de dependencias
+
+- Hilt `2.60.1`, KSP `2.2.10-2.0.2`, Retrofit `2.12.0`, OkHttp `4.12.0`, DataStore `1.3.0`,
+  Credentials `1.6.0`, lifecycle `2.10.0`, Navigation `2.7.7` y hilt-navigation-compose `1.2.0`
+  por compatibilidad con compileSdk 36.1 y el Kotlin integrado de AGP 9.
+- `kotlinx-serialization-json` `1.9.0` y `googleid` `1.1.0`: las versiones más nuevas están
+  compiladas con metadata Kotlin 2.4 y no las lee el compilador 2.2 integrado en AGP.
+- `retrofit2-kotlinx-serialization-converter` `1.0.0`; su paquete real es
+  `com.jakewharton.retrofit2.converter.kotlinx.serialization`.
+- `android.disallowKotlinSourceSets=false` se habilitó en `gradle.properties` porque KSP agrega
+  fuentes generadas y AGP 9 usa Kotlin integrado.
+
+Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo de esta entrega.
+
+## 5. Pendiente y no verificado
+
+- Probar el login en un dispositivo/emulador con el SHA-1 de depuración registrado en Firebase y
+  el Web client ID pasado por `-PgoogleWebClientId`. No se capturaron tokens.
+- WP11: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
+  total de strings de `minutascreen.kt`.
+- Test de UI Compose del formulario y QA en dispositivo.
+- La Fase 2 sigue sin cerrar: `migrar:apply`, reglas desplegadas, validación de foto pública y tag
+  `v0.3.0-fase2` siguen pendientes; ver `docs/evidencias/fase-2/README.md`.
+
+## 6. Seguridad
+
+- No se guardaron ID tokens, service accounts, claves ni `.env`.
+- El Web client ID de Google se pasa como propiedad de Gradle en la línea de comandos; el valor
+  por defecto commiteado es vacío.
+- No se capturearon pantallas autenticadas de Firebase, Render ni Storage.
