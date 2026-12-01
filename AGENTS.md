@@ -23,7 +23,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) — architecture, Hilt, network/session, Google login, logout, 20 tests; post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP11+ not started; no real Google-login QA yet | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) — architecture, Hilt, network/session, Google login, logout, 20 tests; package tree and `applicationId` renamed to `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP11+ not started; no real Google-login QA yet | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -61,8 +61,10 @@ admin login is stored as `gerente`; an existing Firestore `rol` still wins. The 
 
 Fase 3 started with WP10 (2026-11-30/12-01), merged into `CopiaHugo` as `6cd4e`: Hilt/KSP,
 Retrofit/OkHttp/serialization, DataStore, Credential Manager and Firebase Auth are wired, and the
-new `auth/` flow replaces the plaintext-password `loginscreen.kt` (removed). The package tree was
-renamed to `com.sago.minutas` on 2026-12-01; `applicationId` stays `com.example.sgominutas`.
+new `auth/` flow replaces the plaintext-password `loginscreen.kt` (removed). On 2026-12-01 the
+package tree **and** `applicationId` were renamed to `com.sago.minutas`: a new Firebase Android app
+(`1:672807690917:android:d3ca2ef77f4cd0f38c234c`) was registered with this machine's debug SHA-1
+and SHA-256, and `google-services.json` was regenerated keeping both package clients.
 `docs/FASE_3_PLAN.md` already contains WP10, which was implemented by another team member, so treat
 that section as the record of what exists and WP11–WP14 as the remaining roadmap.
 
@@ -95,9 +97,11 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   `googleWebClientId`: `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug`
   pass, and `BuildConfig.GOOGLE_WEB_CLIENT_ID` is non-empty. Kotlin still warns about deprecated
   `Divider` / `Modifier.menuAnchor()` in the legacy `minutascreen.kt` until WP11.
-- The package tree is now `com.sago.minutas` (`namespace` and source folders). `applicationId`
-  stays `com.example.sgominutas` because `google-services.json` and the OAuth client are registered
-  with it; renaming `applicationId` is deferred to Fase 6/7.
+- `namespace` and `applicationId` are both `com.sago.minutas` since 2026-12-01. Firebase project
+  `sago-minutas` now has a second Android app (`1:672807690917:android:d3ca2ef77f4cd0f38c234c`,
+  display name `SAGO Minutas`) with the debug SHA-1 `371bd227…` and SHA-256 `ac25cfe0…`; the old
+  `com.example.sgominutas` client stays in `google-services.json` so old builds don't break. Because
+  the `applicationId` changed, the OS treats it as a new app: no inherited DataStore session.
 
 ## Build & run — backend / API (`backend/`)
 
@@ -207,9 +211,9 @@ Web is still **pre-Fase 2/3** and talks to Firestore directly. Android is partia
 `auth/` already uses the API and Google Sign-In (WP10), but `minutascreen.kt` still uses Firestore
 until WP11.
 
-- Namespace is `com.sago.minutas` and the source tree follows it (`app/src/main/java/com/sago/minutas`).
-  `applicationId` remains `com.example.sgominutas` (Firebase/`google-services.json`). Source is split
-  into feature packages (`auth/`, `core/`, `navigation/`) plus the legacy `uisago/screens/`.
+- Namespace and `applicationId` are `com.sago.minutas`, and the source tree follows it
+  (`app/src/main/java/com/sago/minutas`). Source is split into feature packages (`auth/`, `core/`,
+  `navigation/`) plus the legacy `uisago/screens/`.
 - `SagoApplication.kt` is `@HiltAndroidApp`; `MainActivity.kt` is a thin `@AndroidEntryPoint` host
   that applies `SagoTheme` and `SagoNavHost`. Hilt/KSP, Retrofit/OkHttp/serialization, DataStore,
   Credential Manager and Firebase Auth are wired. Room/WorkManager/Coil/AppCompat are deferred to

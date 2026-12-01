@@ -88,17 +88,39 @@ app/src/main/java/com/example/sgominutas/
 
 La rúbrica pide el árbol `com.sago.minutas`. Cambiar **`applicationId`** obliga a registrar una app
 nueva en Firebase (nuevo `google-services.json`, SHA-1 de debug y release y cliente OAuth), y un
-error ahí rompe Google Sign-In y Storage. Por eso:
+error ahí rompe Google Sign-In y Storage. **El 2026-12-01 se hizo ese renombre** con
+`firebase-tools` (§1.5); la tabla conserva la decisión original y su resultado:
 
-| Campo | Decisión | Motivo |
+| Campo | Decisión | Resultado |
 |---|---|---|
-| Paquete Kotlin (`namespace` + carpetas) | **`com.sago.minutas`** | cumple el árbol 3.2 y la corrección de `loginscreen.kt` |
-| `applicationId` | **se queda en `com.example.sgominutas`** durante Fase 3 | `google-services.json` y el cliente OAuth ya registrados siguen funcionando |
-| Renombre de `applicationId` | tarea aparte (Fase 6/7) con registro de app + SHA-1 en Firebase | no bloquea la entrega y evita romper auth en plena fase |
+| Paquete Kotlin (`namespace` + carpetas) | **`com.sago.minutas`** | aplicado: cumple el árbol 3.2 y la corrección de `loginscreen.kt` |
+| `applicationId` | **`com.sago.minutas`** desde el 2026-12-01 | nueva app Android `1:672807690917:android:d3ca2ef77f4cd0f38c234c` con SHA-1/SHA-256 de debug |
+| `google-services.json` | regenerado con `apps:sdkconfig` | conserva el cliente antiguo `com.example.sgominutas` y agrega el nuevo |
 
 > `namespace` y `applicationId` son independientes en AGP: el plugin de Google Services compara el
-> **`applicationId`**, así que mantenerlo evita el error *“No matching client found for package
-> name”*. La diferencia queda documentada en `AGENTS.md` al cerrar la fase.
+> **`applicationId`**. El cliente antiguo se conservó para no romper builds con el ID viejo. Al ser
+> un `applicationId` nuevo, Android lo instala como otra app: no hereda la sesión de DataStore y hay
+> que volver a iniciar sesión. Detalle en `AGENTS.md` y §1.5.
+
+### 1.5 Registro del `applicationId` nuevo en Firebase (2026-12-01)
+
+Ejecutado con `firebase-tools` 15.37.0 sobre el proyecto `sago-minutas`:
+
+1. `firebase apps:create ANDROID "SAGO Minutas" --package-name com.sago.minutas` →
+   app ID `1:672807690917:android:d3ca2ef77f4cd0f38c234c`.
+2. `firebase apps:android:sha:create` con el SHA-1 de debug
+   `371bd2273501894be007b9bdf9dcd0ad760f3362` y el SHA-256
+   `ac25cfe03da434da385fc8e7dcf33cbd8549de66c32e9d05d7ac8e95c14c3901` de
+   `~/.android/debug.keystore`.
+3. `firebase apps:sdkconfig ANDROID <appId> -o google-services.json`; el archivo resultante
+   conserva el cliente `com.example.sgominutas` y agrega `com.sago.minutas` con su OAuth Android
+   tipo 1, más el cliente Web tipo 3 compartido.
+4. `applicationId = "com.sago.minutas"` en `app/build.gradle.kts` y assert de
+   `ExampleInstrumentedTest` actualizado.
+
+Verificado con `clean assembleDebug`, `testDebugUnitTest` (20 tests) y `lintDebug`; el manifest
+fusionado queda con `package="com.sago.minutas"`. **Cada integrante debe registrar su propio SHA-1**
+en esa app Android para probar Google Sign-In en su máquina.
 
 ---
 
@@ -131,7 +153,7 @@ error ahí rompe Google Sign-In y Storage. Por eso:
 | Google Sign-In “completo” con evidencia y release | Fase 5 | Fase 3 monta el mecanismo; Fase 5 lo demuestra y publica |
 | Gemini, RabbitMQ, `/eventos` | Fase 5 | extra |
 | Web, CI/CD, traducciones a otros idiomas | Fase 6 | otro cliente |
-| Renombrar `applicationId` | Fase 6/7 | requiere consola de Firebase (§1.4) |
+| Renombrar `applicationId` | hecho el 2026-12-01 | se registró la app `com.sago.minutas` y sus SHA-1/SHA-256 con `firebase-tools` (§1.5) |
 
 ### Dos contradicciones de la rúbrica, resueltas
 
@@ -319,10 +341,10 @@ CopiaHugo
 
 > **Estado real (2026-12-01): WP10 está implementado y mergeado en `CopiaHugo` (`6cd4e`).**
 > Lo entregado difiere del objetivo de abajo en tres puntos deliberados:
-> 1. **Árbol de paquetes renombrado el 2026-12-01**: `namespace` y carpetas son `com.sago.minutas`;
->    `applicationId` se conserva en `com.example.sgominutas` (§1.4). Los `package`/`import` de los
->    54 archivos Kotlin se actualizaron y `ExampleInstrumentedTest` sigue verificando el
->    `applicationId` real.
+> 1. **Árbol de paquetes y `applicationId` renombrados el 2026-12-01**: `namespace`, carpetas y
+>    `applicationId` son `com.sago.minutas`. Los `package`/`import` de los 54 archivos Kotlin se
+>    actualizaron, `ExampleInstrumentedTest` verifica el `applicationId` nuevo y Firebase tiene la
+>    app `1:672807690917:android:d3ca2ef77f4cd0f38c234c` con SHA-1/SHA-256 de debug (§1.5).
 > 2. La propiedad de Gradle para el Web client ID es **`googleWebClientId`** y su valor público
 >    está en `gradle.properties`; no existe `SAGO_WEB_CLIENT_ID`.
 > 3. Room, WorkManager, Coil, AppCompat y `coreLibraryDesugaring` **no** se añadieron: se difieren
@@ -336,9 +358,9 @@ lógica de las pantallas**.
 
 1. Crear la rama y el árbol `com/sago/minutas` (§3.1), moviendo `MainActivity`, `ui/theme` y las
    pantallas. Corregir `loginscreen.kt` para que su `package` coincida con la ruta.
-2. Fijar `namespace = "com.sago.minutas"` en `app/build.gradle.kts`; **no** cambiar
-   `applicationId` (§1.4). El `AndroidManifest` usa `.MainActivity`, que se resuelve contra el
-   namespace.
+2. Fijar `namespace = "com.sago.minutas"` y `applicationId = "com.sago.minutas"` en
+   `app/build.gradle.kts` (el renombre del `applicationId` se hizo el 2026-12-01, §1.5). El
+   `AndroidManifest` usa `.MainActivity`, que se resuelve contra el namespace.
 3. Agregar `INTERNET` al manifest y `buildFeatures { buildConfig = true }`.
 4. Agregar el *core library desugaring* (necesario para `java.time` con `minSdk 24`):
 
@@ -356,7 +378,7 @@ android {
         buildConfig = true
     }
     defaultConfig {
-        applicationId = "com.example.sgominutas"   // se conserva: google-services.json
+        applicationId = "com.sago.minutas"   // registrado en Firebase el 2026-12-01
         buildConfigField("String", "API_BASE_URL", "\"https://sago-api.onrender.com/api/v1/\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
             "\"${project.findProperty("googleWebClientId") ?: ""}\"")
@@ -901,7 +923,7 @@ en el back stack.
 ### Checkpoint 1 — fin de WP10
 
 - [x] `assembleDebug` en verde con Hilt/KSP y el árbol `com.sago.minutas` (2026-12-01;
-      `applicationId` sigue en `com.example.sgominutas`).
+      `namespace` y `applicationId` ya coinciden en `com.sago.minutas`).
 - [x] La app abre con `SagoTheme`; `loginscreen.kt` fue eliminado y sustituido por `auth/ui/`.
 - [x] `AndroidManifest` tiene `INTERNET`; `BuildConfig.API_BASE_URL` existe.
 - [x] `BuildConfig.GOOGLE_WEB_CLIENT_ID` se llena desde `googleWebClientId` en `gradle.properties`.
@@ -998,7 +1020,7 @@ Fase 2); no se guardan tokens en el repo.
 |---|---|---|---|
 | Hilt/KSP no compatible con AGP 9.1.1 / Kotlin 2.2.10 | Media | Alto | fijar KSP con la misma base que Kotlin; probar `assembleDebug` en WP10 antes de escribir features |
 | `java.time` con `minSdk 24` | Alta | Medio | activar `coreLibraryDesugaring` desde WP10 |
-| `applicationId` vs `namespace` | Media | Alto | mantener `applicationId` y documentar; renombrar solo con app registrada en Firebase |
+| `applicationId` vs `namespace` | Media | Alto | mantener ambos iguales; el renombre ya se hizo con app registrada en Firebase y `google-services.json` regenerado (§1.5) |
 | Credential Manager sin Web client ID o SHA-1 | Alta | Alto | prerrequisitos de WP12; bloquear el WP hasta tenerlos |
 | Token expirado / `401` | Media | Medio | `getIdToken(false)` refresca; `AuthRepository` limpia sesión ante `401` |
 | Cleartext contra API local (`http://10.0.2.2:3000`) | Media | Bajo | `networkSecurityConfig` solo en debug; producción siempre HTTPS |
@@ -1048,6 +1070,6 @@ git checkout -b feature/android-qa          # WP14, al final
 - No se sube la foto a Storage ni se muestra con Coil (Fase 4); la captura visual se conserva.
 - No se implementa Gemini ni RabbitMQ (Fase 5).
 - No se toca el panel web (Fase 6).
-- No se renombra `applicationId` ni se registra una app nueva en Firebase (Fase 6/7).
+- El `applicationId` ya se renombró a `com.sago.minutas` (2026-12-01, §1.5); no se vuelve a tocar en esta fase.
 - No se agregan endpoints al backend: el contrato de Fase 2 es suficiente.
 - No se inventan capturas ni salidas de consola: lo que no se pueda verificar se marca pendiente.

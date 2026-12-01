@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.sgominutas"
+        applicationId = "com.sago.minutas"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

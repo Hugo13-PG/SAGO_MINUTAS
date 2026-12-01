@@ -19,7 +19,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        // El applicationId se conserva aunque el namespace sea com.sago.minutas.
-        assertEquals("com.example.sgominutas", appContext.packageName)
+        // El applicationId ya coincide con el namespace tras el renombre del 2026-12-01.
+        assertEquals("com.sago.minutas", appContext.packageName)
     }
 }

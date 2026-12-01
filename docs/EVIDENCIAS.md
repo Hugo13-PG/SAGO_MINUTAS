@@ -94,7 +94,7 @@ las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de
 ## 7. Fase 3 — WP10
 
 Las evidencias locales de la base arquitectónica Android y el login con Google/API viven en
-[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, 17 tests
-unitarios, lint y `git diff --check`. El login real con Google queda pendiente hasta registrar el
-SHA-1 y pasar el Web client ID por propiedad de Gradle; no se capturaron tokens ni pantallas
-autenticadas.
+[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, 20 tests
+unitarios, lint y `git diff --check`. El login real con Google queda pendiente de probar en
+dispositivo/emulador; el SHA-1 de debug y el Web client ID ya están configurados, y no se capturaron
+tokens ni pantallas autenticadas.

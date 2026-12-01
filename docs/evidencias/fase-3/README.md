@@ -17,7 +17,7 @@ se inventaron capturas de Firebase, Render o Storage.
 | Tests unitarios | `tests.txt` | 7 clases, **20 tests**, 0 fallos/errores | ✅ |
 | Lint | `tests.txt` | `lintDebug` con `EXIT_CODE=0` | ✅ |
 | Diff de whitespace | `tests.txt` | `git diff --check` con `EXIT_CODE=0` (solo avisos LF→CRLF de Git) | ✅ |
-| Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: requiere SHA-1 registrado y Web client ID |
+| Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: probar en dispositivo/emulador; SHA-1 y Web client ID ya configurados |
 | Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP11 |
 
 ## Correcciones posteriores a la revisión
@@ -65,16 +65,18 @@ La URL de la API y el Web client ID se pueden sobrescribir sin editar archivos:
 - `API_BASE_URL` por defecto: `https://sago-api.onrender.com/api/v1/`.
 - `GOOGLE_WEB_CLIENT_ID` se toma de `googleWebClientId` en `gradle.properties` (valor público real
   del proyecto); con la propiedad vacía, el login devuelve `CONFIG_GOOGLE`.
-- `app/google-services.json` ya incluye `oauth_client` (Android tipo 1 y Web tipo 3) tras registrar
-  el SHA-1 de debug el 2026-12-01. Cada integrante debe registrar su propio SHA-1 para probar el
-  login.
+- `app/google-services.json` ya incluye `oauth_client` (Android tipo 1 y Web tipo 3) para los
+  paquetes `com.sago.minutas` y `com.example.sgominutas` desde el 2026-12-01. Cada integrante debe
+  registrar su propio SHA-1 para probar el login.
 
 > **Actualización de integración (2026-12-01):** WP10 se mergeó en `CopiaHugo` (`6cd4e`) y se
 > corrigió la configuración perdida en el merge: `googleWebClientId` volvió a `gradle.properties` y
 > `google-services.json` se regeneró con el SHA-1 de debug (`371bd227…`) y el cliente Web. El SHA-1
 > es de esta máquina; no sustituye la prueba en otro equipo. Ese mismo día se renombró el árbol
-> Kotlin a `com.sago.minutas` (namespace y carpetas); `applicationId` sigue en
-> `com.example.sgominutas` para no romper Firebase/OAuth.
+> Kotlin **y el `applicationId`** a `com.sago.minutas`: se registró la app Android
+> `1:672807690917:android:d3ca2ef77f4cd0f38c234c` con SHA-1/SHA-256 de debug, se regeneró
+> `google-services.json` (conserva el cliente `com.example.sgominutas`) y `clean assembleDebug`,
+> 20 tests y `lintDebug` volvieron a pasar.
 
 `tests.txt` se generó ejecutando esos tres comandos y `git diff --check` desde la raíz del repo y
 guardando la salida real. El resumen de tests se leyó de `app/build/test-results/testDebugUnitTest`.
@@ -100,8 +102,8 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 - WP11: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
   total de strings de `minutascreen.kt`.
 - Test de UI Compose del formulario y QA en dispositivo.
-- La Fase 2 sigue sin cerrar: `migrar:apply`, reglas desplegadas, validación de foto pública y tag
-  `v0.3.0-fase2` siguen pendientes; ver `docs/evidencias/fase-2/README.md`.
+- Fase 2 ya está cerrada (`v0.3.0-fase2`); solo quedan pendientes las capturas de consola de Render
+  y Firebase, que no se inventaron. Ver `docs/evidencias/fase-2/README.md`.
 
 ## 6. Seguridad
 
