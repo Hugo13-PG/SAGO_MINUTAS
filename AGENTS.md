@@ -61,8 +61,8 @@ admin login is stored as `gerente`; an existing Firestore `rol` still wins. The 
 
 Fase 3 started with WP10 (2026-11-30/12-01), merged into `CopiaHugo` as `6cd4e`: Hilt/KSP,
 Retrofit/OkHttp/serialization, DataStore, Credential Manager and Firebase Auth are wired, and the
-new `auth/` flow replaces the plaintext-password `loginscreen.kt` (removed). The package tree stayed
-in `com.example.sgominutas` instead of the `com.sago.minutas` target; the rename is still pending.
+new `auth/` flow replaces the plaintext-password `loginscreen.kt` (removed). The package tree was
+renamed to `com.sago.minutas` on 2026-12-01; `applicationId` stays `com.example.sgominutas`.
 `docs/FASE_3_PLAN.md` already contains WP10, which was implemented by another team member, so treat
 that section as the record of what exists and WP11–WP14 as the remaining roadmap.
 
@@ -95,9 +95,9 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   `googleWebClientId`: `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug`
   pass, and `BuildConfig.GOOGLE_WEB_CLIENT_ID` is non-empty. Kotlin still warns about deprecated
   `Divider` / `Modifier.menuAnchor()` in the legacy `minutascreen.kt` until WP11.
-- The package tree is still `com.example.sgominutas` (namespace and `applicationId`), not the
-  `com.sago.minutas` target in `docs/FASE_3_PLAN.md` §3.1. Renaming `applicationId` is deferred to
-  Fase 6/7 because it requires registering a new app/OAuth client.
+- The package tree is now `com.sago.minutas` (`namespace` and source folders). `applicationId`
+  stays `com.example.sgominutas` because `google-services.json` and the OAuth client are registered
+  with it; renaming `applicationId` is deferred to Fase 6/7.
 
 ## Build & run — backend / API (`backend/`)
 
@@ -176,7 +176,7 @@ On Windows with PowerShell execution policy blocking `npm.ps1`, use `npm.cmd` / 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat testDebugUnitTest
-.\gradlew.bat testDebugUnitTest --tests "com.example.sgominutas.ExampleUnitTest"   # single test
+.\gradlew.bat testDebugUnitTest --tests "com.sago.minutas.ExampleUnitTest"   # single test
 .\gradlew.bat connectedDebugAndroidTest   # requires emulator/device
 .\gradlew.bat lintDebug
 ```
@@ -207,9 +207,9 @@ Web is still **pre-Fase 2/3** and talks to Firestore directly. Android is partia
 `auth/` already uses the API and Google Sign-In (WP10), but `minutascreen.kt` still uses Firestore
 until WP11.
 
-- Namespace/applicationId remains `com.example.sgominutas`. Source is split into feature packages
-  (`auth/`, `core/`, `navigation/`) plus the legacy `uisago/screens/`. The target tree
-  `com.sago.minutas` from `docs/FASE_3_PLAN.md` is not applied yet.
+- Namespace is `com.sago.minutas` and the source tree follows it (`app/src/main/java/com/sago/minutas`).
+  `applicationId` remains `com.example.sgominutas` (Firebase/`google-services.json`). Source is split
+  into feature packages (`auth/`, `core/`, `navigation/`) plus the legacy `uisago/screens/`.
 - `SagoApplication.kt` is `@HiltAndroidApp`; `MainActivity.kt` is a thin `@AndroidEntryPoint` host
   that applies `SagoTheme` and `SagoNavHost`. Hilt/KSP, Retrofit/OkHttp/serialization, DataStore,
   Credential Manager and Firebase Auth are wired. Room/WorkManager/Coil/AppCompat are deferred to

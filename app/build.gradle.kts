@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.sgominutas"
+    namespace = "com.sago.minutas"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

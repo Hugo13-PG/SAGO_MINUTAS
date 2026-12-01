@@ -72,7 +72,9 @@ La URL de la API y el Web client ID se pueden sobrescribir sin editar archivos:
 > **Actualización de integración (2026-12-01):** WP10 se mergeó en `CopiaHugo` (`6cd4e`) y se
 > corrigió la configuración perdida en el merge: `googleWebClientId` volvió a `gradle.properties` y
 > `google-services.json` se regeneró con el SHA-1 de debug (`371bd227…`) y el cliente Web. El SHA-1
-> es de esta máquina; no sustituye la prueba en otro equipo.
+> es de esta máquina; no sustituye la prueba en otro equipo. Ese mismo día se renombró el árbol
+> Kotlin a `com.sago.minutas` (namespace y carpetas); `applicationId` sigue en
+> `com.example.sgominutas` para no romper Firebase/OAuth.
 
 `tests.txt` se generó ejecutando esos tres comandos y `git diff --check` desde la raíz del repo y
 guardando la salida real. El resumen de tests se leyó de `app/build/test-results/testDebugUnitTest`.

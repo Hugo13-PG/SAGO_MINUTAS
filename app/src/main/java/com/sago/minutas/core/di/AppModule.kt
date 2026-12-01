@@ -1,0 +1,53 @@
+package com.sago.minutas.core.di
+
+import com.sago.minutas.auth.data.AuthRepositoryImpl
+import com.sago.minutas.auth.data.CredentialManagerGoogleSignInDataSource
+import com.sago.minutas.auth.data.FirebaseAuthDataSourceImpl
+import com.sago.minutas.auth.data.FirebaseTokenRefresher
+import com.sago.minutas.auth.data.GoogleSignInDataSource
+import com.sago.minutas.auth.data.FirebaseAuthDataSource
+import com.sago.minutas.auth.data.TokenRefresher
+import com.sago.minutas.auth.domain.AuthRepository
+import com.sago.minutas.core.session.DataStoreSessionManager
+import com.sago.minutas.core.session.SessionManager
+import com.google.firebase.auth.FirebaseAuth
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class AppModule {
+    @Binds
+    @Singleton
+    abstract fun bindSessionManager(impl: DataStoreSessionManager): SessionManager
+
+    @Binds
+    @Singleton
+    abstract fun bindGoogleSignInDataSource(
+        impl: CredentialManagerGoogleSignInDataSource,
+    ): GoogleSignInDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindFirebaseAuthDataSource(
+        impl: FirebaseAuthDataSourceImpl,
+    ): FirebaseAuthDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindTokenRefresher(impl: FirebaseTokenRefresher): TokenRefresher
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+    }
+}

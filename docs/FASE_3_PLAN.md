@@ -319,8 +319,10 @@ CopiaHugo
 
 > **Estado real (2026-12-01): WP10 está implementado y mergeado en `CopiaHugo` (`6cd4e`).**
 > Lo entregado difiere del objetivo de abajo en tres puntos deliberados:
-> 1. **No se renombró el árbol de paquetes**: sigue en `com.example.sgominutas` (namespace y
->    `applicationId`). El renombre a `com.sago.minutas` queda pendiente.
+> 1. **Árbol de paquetes renombrado el 2026-12-01**: `namespace` y carpetas son `com.sago.minutas`;
+>    `applicationId` se conserva en `com.example.sgominutas` (§1.4). Los `package`/`import` de los
+>    54 archivos Kotlin se actualizaron y `ExampleInstrumentedTest` sigue verificando el
+>    `applicationId` real.
 > 2. La propiedad de Gradle para el Web client ID es **`googleWebClientId`** y su valor público
 >    está en `gradle.properties`; no existe `SAGO_WEB_CLIENT_ID`.
 > 3. Room, WorkManager, Coil, AppCompat y `coreLibraryDesugaring` **no** se añadieron: se difieren
@@ -898,12 +900,11 @@ en el back stack.
 
 ### Checkpoint 1 — fin de WP10
 
-- [x] `assembleDebug` en verde con Hilt/KSP (árbol real: `com.example.sgominutas`; el renombre a
-      `com.sago.minutas` sigue pendiente).
+- [x] `assembleDebug` en verde con Hilt/KSP y el árbol `com.sago.minutas` (2026-12-01;
+      `applicationId` sigue en `com.example.sgominutas`).
 - [x] La app abre con `SagoTheme`; `loginscreen.kt` fue eliminado y sustituido por `auth/ui/`.
 - [x] `AndroidManifest` tiene `INTERNET`; `BuildConfig.API_BASE_URL` existe.
 - [x] `BuildConfig.GOOGLE_WEB_CLIENT_ID` se llena desde `googleWebClientId` en `gradle.properties`.
-- [ ] Pendiente: renombrar el árbol/namespace a `com.sago.minutas` sin tocar `applicationId`.
 
 ### Checkpoint 2 — fin de WP11 + WP12
 
