@@ -1,8 +1,8 @@
 # Evidencias — Fase 3 (WP10)
 
-**Fecha:** 2026-11-30  
-**Rama:** `sagochapu`  
-**Base:** `32861ca`  
+**Fecha:** 2026-11-30
+**Rama:** `sagochapu`
+**Base:** `32861ca`
 **Alcance:** base arquitectónica Android y autenticación con Google/API. WP11 (minutas vía API)
 queda para la siguiente entrega.
 
@@ -14,11 +14,19 @@ se inventaron capturas de Firebase, Render o Storage.
 | Evidencia | Archivo | Qué demuestra | Estado |
 |---|---|---|---|
 | Compilación | `tests.txt` | `assembleDebug` con `EXIT_CODE=0` | ✅ |
-| Tests unitarios | `tests.txt` | 6 clases, **17 tests**, 0 fallos/errores | ✅ |
+| Tests unitarios | `tests.txt` | 7 clases, **20 tests**, 0 fallos/errores | ✅ |
 | Lint | `tests.txt` | `lintDebug` con `EXIT_CODE=0` | ✅ |
 | Diff de whitespace | `tests.txt` | `git diff --check` con `EXIT_CODE=0` (solo avisos LF→CRLF de Git) | ✅ |
 | Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: requiere SHA-1 registrado y Web client ID |
 | Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP11 |
+
+## Correcciones posteriores a la revisión
+
+- `RestaurarSesionUseCase` conserva la sesión ante `NetworkError` y `UnknownError`.
+- Solo elimina la sesión ante `401 UNAUTHORIZED`.
+- Se añadieron 3 tests de regresión en `RestaurarSesionUseCaseTest`.
+- Las reglas de respaldo excluyen `datastore/` de nube y transferencia del dispositivo,
+  evitando que el Firebase ID token almacenado en DataStore se copie en un backup.
 
 ## 2. Lo implementado en WP10
 

@@ -180,3 +180,23 @@ EXIT_CODE=0
 --- Resumen tests unitarios ---
 Archivos de resultados: 6
 Tests: 17; fallos+errores: 0
+
+--- Verificacion posterior a correccion WP10 ---
+Fecha: 2026-12-01
+HEAD base verificado: b4f1733
+
+assembleDebug: EXIT_CODE=0
+testDebugUnitTest: EXIT_CODE=0
+lintDebug: EXIT_CODE=0
+git diff --check: EXIT_CODE=0
+
+Resultados XML:
+- RestaurarSesionUseCaseTest: 3 tests
+- LoginViewModelTest: 3 tests
+- LoginUseCaseTest: 4 tests
+- AuthRepositoryImplTest: 3 tests
+- AuthInterceptorTest: 2 tests
+- SafeApiCallTest: 4 tests
+- ExampleUnitTest: 1 test
+
+Total: 20 tests; fallos: 0; errores: 0

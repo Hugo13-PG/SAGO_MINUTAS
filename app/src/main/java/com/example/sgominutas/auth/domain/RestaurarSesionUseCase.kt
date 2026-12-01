@@ -13,9 +13,17 @@ class RestaurarSesionUseCase @Inject constructor(
         if (sessionManager.session.firstOrNull() == null) return false
 
         val result = authRepository.me()
-        if (result is ApiResult.Success) return true
-
-        sessionManager.clear()
-        return false
+        return when (result) {
+            is ApiResult.Success -> true
+            is ApiResult.HttpError -> {
+                if (result.status == 401) {
+                    sessionManager.clear()
+                }
+                false
+            }
+            ApiResult.NetworkError,
+            is ApiResult.UnknownError,
+            -> false
+        }
     }
 }

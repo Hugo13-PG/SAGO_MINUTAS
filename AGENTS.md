@@ -11,8 +11,7 @@ Android work read `docs/evidencias/fase-3/README.md`.
 
 **Last verified against the repo:** 2026-11-30 (branch `sagochapu`, base `32861ca`; check
 `git log -1` for the current HEAD, since this file is versioned too). WP9 is pushed to
-`origin/sagochapu` and verified on Render; WP10 is implemented locally on `sagochapu` but has **not**
-been pushed.
+`origin/sagochapu` and verified on Render; WP10 is implemented and pushed to `origin/sagochapu`.
 
 ## Phase status
 
@@ -21,7 +20,7 @@ been pushed.
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Code complete and deployed**: WP6–WP9 implemented; WP9 audit fixes applied (`db4f6ad`) and Render `/health`, `/openapi.json`, `/docs/` verified (2026-11-30); `migrar:apply`, rules deployment and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 done locally on `sagochapu` (architecture, Hilt, network/session, Google login, logout, 17 tests); WP11+ not started; no real Google-login QA yet | `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 on `sagochapu` (architecture, Hilt, network/session, Google login, logout, 20 tests); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP11+ not started; no real Google-login QA yet | `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -71,8 +70,9 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   Override them with `-PapiBaseUrl=...` and `-PgoogleWebClientId=...`; do **not** commit a client ID.
 - `android.disallowKotlinSourceSets=false` is set in `gradle.properties` so KSP can add generated
   sources under AGP 9's built-in Kotlin. It emits one experimental-option warning.
-- Verified on 2026-11-30 on `sagochapu` (base `32861ca`): `assembleDebug`, `testDebugUnitTest`
-  (17 tests, 0 failures) and `lintDebug` all pass; `git diff --check` is clean apart from Git's
+- Verified on 2026-12-01 on `sagochapu` (base `32861ca`) after the session restore and backup fixes:
+  `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug` all pass;
+  `git diff --check` is clean apart from Git's
   LF→CRLF notices. Kotlin still warns about deprecated `Divider` / `Modifier.menuAnchor()` in the
   legacy `minutascreen.kt` until WP11.
 
@@ -244,8 +244,8 @@ until WP11.
   `55b1279`. On 2026-11-29 WP9 was fast-forward merged into `sagochapu` (from `9bca9e2` to
   `41310fe`) and into `CopiaHugo` (from `0e5bb26` to `5155a1d`), and both were pushed.
   No PR and no push to `master` were made for WP9.
-- Current work is on local `sagochapu` from base `32861ca` (WP10). It has **not** been pushed;
-  push to `origin/sagochapu` only after explicit user confirmation, and never push to `master`.
+- WP10 is pushed to `origin/sagochapu`. Push to `master` is not allowed without explicit
+  user confirmation.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
