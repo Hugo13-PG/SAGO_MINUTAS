@@ -90,3 +90,11 @@ Las evidencias de la Fase 2 (WP9: contrato, Postman y QA) viven en
 las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de `npm test`
 (104/104). Lo que exige credenciales (Render, reglas de Firestore/Storage, subida real de foto,
 `migrar:apply`) queda marcado como pendiente y sin capturas inventadas.
+
+## 7. Fase 3 — WP10
+
+Las evidencias locales de la base arquitectónica Android y el login con Google/API viven en
+[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, 17 tests
+unitarios, lint y `git diff --check`. El login real con Google queda pendiente hasta registrar el
+SHA-1 y pasar el Web client ID por propiedad de Gradle; no se capturaron tokens ni pantallas
+autenticadas.

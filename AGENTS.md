@@ -6,11 +6,13 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `https://sago-api.onrender.com`.
 
 `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` is the overall roadmap and scoring plan — it describes the
-**target**, not always the current code. For the current phase, read `docs/FASE_2_PLAN.md`.
+**target**, not always the current code. For Fase 2 read `docs/FASE_2_PLAN.md`; for the current
+Android work read `docs/evidencias/fase-3/README.md`.
 
-**Last verified against the repo:** 2026-11-29 (WP9 branch `feature/contrato-fase2`, HEAD `db4f6ad`;
-check `git log -1` for the current HEAD, since this file is versioned too). The WP9 fixes
-(`db4f6ad`) and this documentation update were pushed to `origin/feature/contrato-fase2`.
+**Last verified against the repo:** 2026-11-30 (branch `sagochapu`, base `32861ca`; check
+`git log -1` for the current HEAD, since this file is versioned too). WP9 is pushed to
+`origin/sagochapu` and verified on Render; WP10 is implemented locally on `sagochapu` but has **not**
+been pushed.
 
 ## Phase status
 
@@ -18,8 +20,9 @@ check `git log -1` for the current HEAD, since this file is versioned too). The 
 |---|---|---|
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
-| Fase 2 — business API + secure Firestore | **Code complete**: WP6–WP9 implemented and WP9 audit fixes applied (`db4f6ad`, pushed to `feature/contrato-fase2`, `sagochapu` and `CopiaHugo`); `migrar:apply`, rules deployment, Render verification and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fases 3–7 — Android refactor, offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 2 — business API + secure Firestore | **Code complete and deployed**: WP6–WP9 implemented; WP9 audit fixes applied (`db4f6ad`) and Render `/health`, `/openapi.json`, `/docs/` verified (2026-11-30); `migrar:apply`, rules deployment and tag `v0.3.0-fase2` pending | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 done locally on `sagochapu` (architecture, Hilt, network/session, Google login, logout, 17 tests); WP11+ not started; no real Google-login QA yet | `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
 `backend/src/config/storage.ts`, `firestore.rules`, `storage.rules`, `firebase.json`,
@@ -40,9 +43,10 @@ the API returns `dd/mm/yyyy`); all were fixed in commit `db4f6ad` (pushed): real
 the contract, `Minuta.ubicacion` with `type: object` + `nullable: true` + `allOf`, `413` on every
 JSON-body endpoint, photo upload validating the minuta before writing to Storage (with regression
 test), a real PNG fixture plus `fixturesDir` variable for Postman, and regenerated evidence. WP9's
-deliverables are complete, but two items of its "QA final" (production `/docs` and active rules)
-still depend on deploy/credentials; the collection has not been run with newman or a real token and
-no strict OpenAPI validator has been installed.
+deliverables are complete. Production `/health`, `/openapi.json` and `/docs/` were verified on
+Render on 2026-11-30 (`0.3.0-fase2`, 12 paths, 20 schemas; protected routes still return 401).
+Active rules still depend on credentials; the Postman collection has not been run with newman or a
+real token and no strict OpenAPI validator has been installed.
 
 **Fase 2 is still not closed**: `migrar:apply` has **not** been
 executed, so no data has been changed yet. The rules are prepared locally but **not deployed**;
@@ -62,8 +66,15 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - Toolchain: Gradle 9.3.1, AGP 9.1.1, Kotlin 2.2.10, compileSdk 36.1, minSdk 24, Java 11 bytecode.
 - `local.properties` (`sdk.dir`) is machine-specific and gitignored.
 - APK: `app/build/outputs/apk/debug/app-debug.apk`.
-- Verified on 2026-11-13: `assembleDebug`, `testDebugUnitTest`, `lintDebug`. Android build only warns
-  about deprecated `Divider` and `Modifier.menuAnchor()`.
+- WP10 adds `BuildConfig.API_BASE_URL` (default
+  `https://sago-api.onrender.com/api/v1/`) and `BuildConfig.GOOGLE_WEB_CLIENT_ID` (default empty).
+  Override them with `-PapiBaseUrl=...` and `-PgoogleWebClientId=...`; do **not** commit a client ID.
+- `android.disallowKotlinSourceSets=false` is set in `gradle.properties` so KSP can add generated
+  sources under AGP 9's built-in Kotlin. It emits one experimental-option warning.
+- Verified on 2026-11-30 on `sagochapu` (base `32861ca`): `assembleDebug`, `testDebugUnitTest`
+  (17 tests, 0 failures) and `lintDebug` all pass; `git diff --check` is clean apart from Git's
+  LF→CRLF notices. Kotlin still warns about deprecated `Divider` / `Modifier.menuAnchor()` in the
+  legacy `minutascreen.kt` until WP11.
 
 ## Build & run — backend / API (`backend/`)
 
@@ -154,25 +165,26 @@ Verified on 2026-11-20: `npm run lint` and `npm run build` pass.
 
 ## Current architecture — do not mistake it for the target
 
-Android and web are still **pre-Fase 2/3**: they talk to Firestore directly and have not been migrated
-to the API.
+Web is still **pre-Fase 2/3** and talks to Firestore directly. Android is partially migrated:
+`auth/` already uses the API and Google Sign-In (WP10), but `minutascreen.kt` still uses Firestore
+until WP11.
 
-- Namespace/applicationId: `com.example.sgominutas`. Source lives in `MainActivity.kt`, `ui/theme/`
-  and `uisago/screens/`. There are no ViewModels, repositories, entities, DI or services yet.
-- `uisago/screens/loginscreen.kt` declares `package com.example.sgominutas` even though its path is
-  `.../uisago/screens/`. It compiles from the declaration; don't copy this pattern.
-- All state, validation and Firestore calls sit inside composables (`loginscreen.kt`,
-  `minutascreen.kt`). New logic should go behind a ViewModel/repository as described in the plan.
-- Auth is inconsistent: `loginscreen.kt` compares plaintext passwords from Firestore
-  (`usuarios.contrasena`) and saves the user name in SharedPreferences `SAGO_PREFS`/`usuario_activo`,
-  while `MainActivity` picks the start destination from `FirebaseAuth.currentUser`. The custom login
-  never signs in to Firebase Auth (the dependency is unused). The **backend** login uses Google ID
-  tokens via Firebase Admin and ignores that plaintext field.
-- The camera bitmap in `minutascreen.kt` stays in memory and is never uploaded or persisted.
-- Photo capture uses `ActivityResultContracts.TakePicturePreview()`; no `CAMERA` permission is declared
-  because it delegates to the system camera app. Switching to CameraX requires adding it.
-- Composable strings are hardcoded except `app_name` in `res/values/strings.xml`.
-  `SGOMINUTASTheme` exists but is not applied in `MainActivity`; SAGO colors are hardcoded per screen.
+- Namespace/applicationId remains `com.example.sgominutas`. Source is split into feature packages
+  (`auth/`, `core/`, `navigation/`) plus the legacy `uisago/screens/`.
+- `SagoApplication.kt` is `@HiltAndroidApp`; `MainActivity.kt` is a thin `@AndroidEntryPoint` host
+  that applies `SagoTheme` and `SagoNavHost`. Hilt/KSP, Retrofit/OkHttp/serialization, DataStore,
+  Credential Manager and Firebase Auth are wired. Room/WorkManager/Coil/AppCompat are deferred to
+  Fase 4.
+- `auth/` flow: Credential Manager Google ID token → Firebase Auth → Firebase ID token →
+  `POST /auth/google`; `LoginViewModel` exposes loading/success/error and `SessionViewModel` restores
+  and observes the session. Logout clears DataStore, Firebase Auth and credential state.
+- There is **no** `FirebaseFirestore` in `auth/`, `core/`, `navigation/` or `MainActivity`. The old
+  plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed.
+- `uisago/screens/minutascreen.kt` is still legacy: all state, validation and Firestore calls sit
+  in the composable, its strings are hardcoded and the camera bitmap stays in memory. It remains as
+  a temporary destination until WP11 migrates minutas to the API.
+- Photo capture there uses `ActivityResultContracts.TakePicturePreview()`; no `CAMERA` permission is
+  declared because it delegates to the system camera app. Switching to CameraX requires adding it.
 - Real Firestore data verified 2026-11-24: `usuarios` (4 docs, **all 4 with `contrasena`**; the
   Google profile doc `e2MGLgZn4ONOqjM6PP25rBz6Fjm1` is gone from Firestore), `clientes` (2 docs),
   `minutas` (7 docs with `fotoBase64` inside the document, 5 with GPS fields). Firebase Auth still
@@ -203,12 +215,13 @@ to the API.
   `backend/postman/fixtures/svg-rechazado.svg` backs the `415` negative test. Both `src` fields use
   `{{fixturesDir}}`, relative to the CWD; run newman from the repo root or override the variable.
   The collection has not been executed with newman or a real token.
-- `docs/EVIDENCIAS.md` indexes Fase 1 evidence and links `docs/evidencias/fase-2/README.md`.
-  Two Fase 1 screenshots are still pending because they require a logged-in session:
+- `docs/EVIDENCIAS.md` indexes Fase 1 evidence and links the Fase 2 and Fase 3 indexes. Two Fase 1
+  screenshots are still pending because they require a logged-in session:
   `docs/evidencias/fase-1/render-servicio.png` (Render dashboard) and
-  `docs/evidencias/fase-1/firebase/firestore-usuario.png`. Fase 2 evidence is local only
-  (`api/*.json`, `tests.txt`); production Swagger, deployed rules and the real photo upload
-  remain pending. Don't fake them.
+  `docs/evidencias/fase-1/firebase/firestore-usuario.png`. Fase 2 evidence is local
+  (`api/*.json`, `tests.txt`) plus the Render check noted above; deployed rules and the real photo
+  upload remain pending. WP10 evidence is `docs/evidencias/fase-3/` (`README.md`, `tests.txt`);
+  real Google Sign-In remains pending. Don't fake them.
 
 ## Git reality
 
@@ -231,6 +244,8 @@ to the API.
   `55b1279`. On 2026-11-29 WP9 was fast-forward merged into `sagochapu` (from `9bca9e2` to
   `41310fe`) and into `CopiaHugo` (from `0e5bb26` to `5155a1d`), and both were pushed.
   No PR and no push to `master` were made for WP9.
+- Current work is on local `sagochapu` from base `32861ca` (WP10). It has **not** been pushed;
+  push to `origin/sagochapu` only after explicit user confirmation, and never push to `master`.
 - `.idea/` is tracked, so `git status` is usually dirty (e.g. `M .idea/misc.xml`). Don't include
   unrelated IDE churn in commits.
 - No branch protection, PR merging or CI workflows yet, although `.github/` now has PR/issue
