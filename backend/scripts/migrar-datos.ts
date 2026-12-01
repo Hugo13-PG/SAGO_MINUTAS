@@ -165,6 +165,26 @@ export function urlPublica(bucket: string, ruta: string): string {
   return `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(ruta)}?alt=media`;
 }
 
+/**
+ * El dry-run solo arma URLs, asi que el primer contacto real con Storage ocurria
+ * dentro del bucle de fotos y salia como un 404 opaco. Verificarlo antes permite
+ * explicar que falta habilitar Storage o ajustar FIREBASE_STORAGE_BUCKET/IAM.
+ */
+async function verificarBucket(bucket: string): Promise<void> {
+  try {
+    const [existe] = await getBucket().exists();
+    if (!existe) {
+      throw new Error("no existe o no es accesible con el service account actual");
+    }
+  } catch (error) {
+    const detalle = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Bucket de Storage "${bucket}" no disponible: ${detalle}. ` +
+        "Revisa FIREBASE_STORAGE_BUCKET y que Storage este habilitado en Firebase.",
+    );
+  }
+}
+
 function construirIndices(snapshots: Record<(typeof COLECCIONES)[number], QueryDocumentSnapshot[]>): Indices {
   const clientes = new Map<string, string>();
   const usuarios = new Map<string, string>();
@@ -205,6 +225,12 @@ async function ejecutar(): Promise<void> {
 
   console.log(`== Migracion Fase 2 (WP6) == ${soloLectura ? "SOLO LECTURA" : "APLICANDO CAMBIOS"}`);
 
+  const bucket = nombreBucket();
+  if (!soloLectura) {
+    await verificarBucket(bucket);
+    console.log(`${prefijo}bucket verificado: ${bucket}`);
+  }
+
   const db = getDb();
   const snapshots: Record<(typeof COLECCIONES)[number], QueryDocumentSnapshot[]> = {
     usuarios: [],
@@ -223,7 +249,6 @@ async function ejecutar(): Promise<void> {
   }
 
   const indices = construirIndices(snapshots);
-  const bucket = nombreBucket();
   let minutasNormalizadas = 0;
   let clientesNormalizados = 0;
   let fotosSubidas = 0;

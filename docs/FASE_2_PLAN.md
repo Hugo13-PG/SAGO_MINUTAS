@@ -238,16 +238,20 @@ Checkpoints funcionales de la fase:
 
 ## 8. Definition of Done (Fase 2)
 
-- [ ] CRUD de minutas con filtros, paginación y orden.
-- [ ] Cambio de estatus con rol y transición validada.
-- [ ] CRUD de clientes y usuarios con baja lógica.
-- [ ] `GET /metricas/resumen`.
-- [ ] Subida de foto a Storage con `fotoUrl`.
-- [ ] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos.
-- [ ] Datos migrados: sin `contrasena`, fotos en Storage, backup exportado.
-- [ ] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado.
-- [ ] Los 3 integrantes con commits y revisiones cruzadas.
-- [ ] Tests y typecheck en verde; reglas activas verificadas.
+- [x] CRUD de minutas con filtros, paginación y orden. (QA newman 2026-11-30)
+- [x] Cambio de estatus con rol y transición validada. (`200` gerente, `403` operador, `409` repetida)
+- [x] CRUD de clientes y usuarios con baja lógica. (QA newman 2026-11-30)
+- [x] `GET /metricas/resumen`. (QA newman 2026-11-30)
+- [x] Subida de foto a Storage con `fotoUrl`. (`200` + `fotoUrl`; con `storage.rules`
+  desplegadas el 2026-12-01 el `GET` público responde `200`)
+- [ ] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos **desplegados**.
+  (`storage.rules` desplegadas el 2026-12-01; falta `firestore:rules,firestore:indexes` al cierre
+  y verificar el rechazo de escritura directa.)
+- [x] Datos migrados: sin `contrasena`, fotos en Storage, backup exportado. (9/2/8/5, 2026-11-30)
+- [x] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado. (24/24 requests, 48/48 aserciones)
+- [ ] Los 3 integrantes con commits y revisiones cruzadas. (pendiente de confirmar)
+- [ ] Tests y typecheck en verde **y reglas activas verificadas**. (tests `104/104` en verde;
+  `storage.rules` activas; `firestore.rules`/índices pendientes)
 - [ ] Tag `v0.3.0-fase2`.
 
 ---

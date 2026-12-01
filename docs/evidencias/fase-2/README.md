@@ -1,13 +1,13 @@
 # Evidencias — Fase 2 (WP9)
 
-**Fecha:** 2026-11-29
-**Rama:** `feature/contrato-fase2`
-**Servidor de evidencias:** local, `http://127.0.0.1:3010` (`node dist/server.js`, `NODE_ENV=test`)
+**Fecha:** 2026-11-29 (actualizado 2026-11-30)
+**Rama:** `CopiaHugo`
+**Servidores:** local `http://127.0.0.1:3010` y producción `https://sago-api.onrender.com`
 **Fuente de verdad del contrato:** `backend/openapi.yaml` (versión `0.3.0-fase2`)
 
-Este índice cubre lo que se puede demostrar **sin credenciales de Firebase**. Las evidencias que
-exigen consolas autenticadas (Render, Firebase, Storage) se listan como pendientes y **no** se
-inventaron capturas.
+Este índice cubre lo que se puede demostrar sin credenciales de Firebase y, desde el 2026-11-30, el
+QA real contra Render (`newman-produccion.txt`). Las capturas que exigen consolas autenticadas
+(dashboard de Render y consola de Firebase) siguen pendientes y **no** se inventaron.
 
 ## 1. Índice
 
@@ -22,10 +22,13 @@ inventaron capturas.
 | Swagger UI | `api/docs-headers.txt`, `api/docs-slash-headers.txt` | `/docs` → `301` a `/docs/`, que responde `200` | ✅ |
 | CORS | `api/cors-headers.txt` | `Access-Control-Allow-Origin: http://localhost:5173` | ✅ |
 | Tests | `tests.txt` | `npm test`: 5 archivos, **104/104** en verde | ✅ |
-| `/docs` en producción | — | Swagger con los endpoints de Fase 2 en Render | ⏳ pendiente (requiere deploy y sesión) |
-| Reglas activas | — | `firestore.rules` / `storage.rules` desplegadas | ⏳ pendiente (requiere Firebase CLI y autorización) |
-| Subida real de foto | — | `fotoUrl` público servido desde Storage | ⏳ pendiente (requiere credenciales) |
-| `migrar:apply` | — | Migración aplicada y respaldo generado | ⏳ pendiente (requiere credenciales) |
+| QA newman en producción | `newman-produccion.txt` | 24/24 requests y 48/48 aserciones, 0 fallos contra Render | ✅ |
+| `/docs` en producción | `newman-produccion.txt` | `/health`, `/docs/` y `/openapi.json` responden `200`; versión `0.3.0-fase2`, 12 paths | ✅ |
+| `migrar:apply` | `docs/MODELO_DATOS.md` | 2026-11-30: 9 minutas, 2 clientes, 8 fotos, 5 usuarios; backup previo | ✅ |
+| Subida real de foto | `newman-produccion.txt` | `POST …/foto` → `200` con `fotoUrl` y objeto escrito en el bucket | ✅ endpoint |
+| `fotoUrl` público | `storage.rules` desplegadas el 2026-12-01 | `GET` a la URL de Storage → `200` (antes `403`) | ✅ |
+| `storage.rules` | release `firebase.storage/sago-minutas.firebasestorage.app` → ruleset `0eafc3bf…` | Deploy verificado en Firebase | ✅ |
+| `firestore.rules` / índices | — | `firestore.rules` / índices desplegados | ⏳ pendiente (se dejan para el cierre; rompen Android/web hasta Fase 3) |
 
 ## 2. Respuestas capturadas
 
@@ -96,19 +99,31 @@ que adjuntan archivo usan la variable `fixturesDir` (valor por defecto
 - `foto-valida.png`: PNG 1×1 para `POST /api/v1/minutas/{id}/foto` (espera `200`).
 - `svg-rechazado.svg`: fixture no raster para la evidencia de `415`.
 
-Ejecutar desde la raíz del repo, con `token` y `minutaId` reales:
+Ejecutar desde la raíz del repo. La colección **crea** sus propios `minutaId`, `clienteId` y
+`usuarioUid`, así que solo hay que aportar los tokens y la URL:
 
 ```powershell
-npx.cmd newman run backend/postman/SAGO.postman_collection.json `
-  --env-var "token=..." --env-var "minutaId=..."
+npx newman run backend/postman/SAGO.postman_collection.json `
+  --env-var "baseUrl=https://sago-api.onrender.com" `
+  --env-var "token=<ID token de gerente>" `
+  --env-var "tokenOperador=<ID token de operador>"
 ```
 
-Si se ejecuta desde `backend/postman`, hay que sobrescribir `fixturesDir=fixtures/`:
+Los pre-request scripts usan `pm.variables.get(...)`, así que funcionan tanto con `--env-var` como
+con un archivo de entorno (`-e`). El `fixturesDir` por defecto (`backend/postman/fixtures/`) es
+relativo al CWD; si se ejecuta desde `backend/postman`, sobrescribirlo con
+`--env-var "fixturesDir=fixtures/"`.
 
-```powershell
-npx.cmd newman run SAGO.postman_collection.json `
-  --env-var "fixturesDir=fixtures/" --env-var "token=..." --env-var "minutaId=..."
-```
+### Corrida del 2026-11-30
+
+- `baseUrl`: `https://sago-api.onrender.com`, versión `0.3.0-fase2`.
+- Gerente: `qa@sagominutas.test`; operador: `bryan171005@gmail.com`.
+- Resultado: 24/24 requests, 24/24 test-scripts, 21/21 pre-request, 48/48 aserciones, 0 fallos y
+  `newman status=0`; salida completa en `newman-produccion.txt`.
+- Cubre `401` sin token, `403` con operador, `404`, `400`, `409` en transición repetida, `415` con
+  SVG, altas/bajas lógicas y la subida real de foto (`200` + `fotoUrl`).
+- Los datos de prueba (minuta, cliente y usuario) se borraron al terminar; la base quedó en
+  9 minutas, 2 clientes y 7 usuarios.
 
 ## 5. Seguridad
 
@@ -119,9 +134,11 @@ npx.cmd newman run SAGO.postman_collection.json `
 
 ## 6. Pendiente para cerrar la Fase 2
 
-1. Desplegar WP6/WP7/WP8 (y el contrato de WP9) en Render y verificar `/docs/` en producción.
-2. Compilar y desplegar `firestore.rules` y `storage.rules` con Firebase CLI.
-3. Ejecutar `npm run migrar:apply` con respaldo previo.
-4. QA con credenciales: subida real de foto, `fotoUrl` público, `409` en transición inválida y
-   `403` con un token de operador.
-5. Crear el tag `v0.3.0-fase2` cuando la Definition of Done esté completa.
+1. Fijar `ADMIN_EMAILS` en Render (`qa@sagominutas.test` u otro gerente): con la variable vacía, un
+   primer login de admin se guarda como `operador`, porque el `rol` de Firestore tiene prioridad.
+2. Desplegar al final `firestore:rules,firestore:indexes` y verificar que una escritura directa
+   desde cliente se rechaza (rompe Android/web hasta Fase 3).
+3. Capturas de consola (Render/Firebase) si la rúbrica las exige; no inventarlas.
+4. Crear el tag `v0.3.0-fase2` cuando la Definition of Done esté completa.
+
+Hecho el 2026-12-01: `storage.rules` desplegadas (`fotoUrl` responde `200`, antes `403`).

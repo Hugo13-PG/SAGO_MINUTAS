@@ -165,7 +165,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -235,7 +235,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -310,7 +310,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -363,7 +363,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -426,7 +426,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -486,7 +486,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -539,7 +539,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -600,7 +600,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -651,7 +651,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -713,7 +713,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -762,7 +762,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -810,7 +810,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -871,7 +871,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -925,7 +925,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -979,7 +979,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1071,7 +1071,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1132,7 +1132,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1195,7 +1195,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1258,7 +1258,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1318,7 +1318,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('token')) {",
+                  "if (!pm.variables.get('token')) {",
                   "  throw new Error('Define la variable token con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
@@ -1366,7 +1366,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get('tokenOperador')) {",
+                  "if (!pm.variables.get('tokenOperador')) {",
                   "  throw new Error('Define la variable tokenOperador con un Firebase ID token antes de ejecutar');",
                   "}"
                 ]
