@@ -903,7 +903,8 @@ Render con los dos roles.
   pantalla de carga, sustituida por `navigation/PantallaCargando.kt`.
 
 Verificado en esta máquina el 2026-12-02: `assembleDebug` ✅, `assembleDebugAndroidTest` ✅,
-`testDebugUnitTest` (28 tests, 0 fallos) ✅ y `lintDebug` (0 errores, 34 warnings) ✅. Los cuatro
+`testDebugUnitTest` (28 tests, 0 fallos) ✅ y `lintDebug` (0 errores, 34 warnings) ✅. Detalle en
+`evidencias/fase-3/wp13-build-fix.txt`. Los cuatro
 puntos del Checkpoint 3 siguen **sin marcar**: requieren ejecutar la app contra Render con los dos
 roles y eso no se hizo en esta sesión.
 

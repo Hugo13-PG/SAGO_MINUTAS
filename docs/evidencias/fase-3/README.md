@@ -1,4 +1,4 @@
-# Evidencias — Fase 3 (WP10, WP11, WP12 y auth en runtime)
+# Evidencias - Fase 3 (WP10, WP11, WP12, auth en runtime y arreglo de WP13)
 
 **Fecha:** 2026-12-01
 **Rama:** `CopiaHugo`
@@ -24,8 +24,9 @@ se inventaron capturas de Firebase, Render o Storage.
 | Sesión restaurada en arranque en frío | `sesion-restaurada.png` | Tras `am force-stop`, la app entra directo a la pantalla de minuta sin pasar por el login | ✅ |
 | Logout explícito | `logout.txt` | DataStore 1328 → 0 bytes, vuelta a login y, tras `force-stop` + reabrir, **no** auto-entra (sin llamada a `/auth/me`); sin crash. Incluye el volcado de `uiautomator` con los textos del login; la captura de pantalla se descartó por salir corrupta y no se commitea | ✅ |
 | `401` en runtime | `401.txt`, `401-pantalla.png` | `GET /auth/me` → `401` con el token invalidado; `refresh()` devuelve `null`, la sesión se borra (1328 → 0 bytes) y la app vuelve a login en una sola petición, sin crash | ✅ |
-| Navegación por rol | — | El rol ya está en la sesión, pero `SagoNavHost` aún manda a todos a `Route.MINUTA` | ⏳ pendiente: WP13 |
-| Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP13 |
+| Navegación por rol | `SagoNavHost.kt` (código) | Implementada: operador → `MINUTA_LISTA`, gerente → `MINUTA_BANDEJA_GERENTE`. Verificada por código y compilación, **no** en runtime | ⚠️ |
+| Test de UI Compose del formulario | `MinutaFormScreenTest.kt` (código) | 3 `@Test` de validación/estados; compila con `assembleDebugAndroidTest`, **no** ejecutado en dispositivo | ⚠️ |
+| Arreglo del build de WP13 | `wp13-build-fix.txt` | El tip `014f1` no compilaba (4 errores + el fake del test); tras el arreglo `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` (28/0) y `lintDebug` (0 errores) en verde el 2026-12-02 | ✅ |
 
 El detalle de la corrida real (líneas de logcat ya filtradas, rol devuelto por la API y árbol de
 accesibilidad) está en `login-real-google.txt`. El cuerpo de `POST /auth/google` contiene el
@@ -167,9 +168,18 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
   (API 37) con `hugoponcegonzalez50@gmail.com`: ver `login-real-google.txt`. No se capturaron tokens.
 - ~~Logout explícito (limpieza de DataStore) y camino `401` en runtime.~~ Verificados el 2026-12-01
   en `Pixel_10`: ver `logout.txt` y `401.txt`.
-- WP13: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
-  total de strings de `minutascreen.kt`. WP11 ya cubrió red, sesión y DI.
-- Test de UI Compose del formulario y QA en dispositivo.
+- WP13 llegó el 2026-12-02 (`sagochapu` → `CopiaHugo`, tip `014f1`) y su tip **no compilaba**; el
+  arreglo y su verificación están en `wp13-build-fix.txt`. Con ese arreglo, `app/src` ya no contiene
+  `FirebaseFirestore` (se eliminó `uisago/screens/minutascreen.kt`).
+- Sigue sin verificarse en runtime: crear/listar minutas contra Render, historial del operador,
+  bandeja y autorización del gerente, `403` del operador, y `ClienteDropdown` contra `GET /clientes`.
+  El código existe y compila, pero no se ejecutó la app con los dos roles.
+- `connectedDebugAndroidTest` no se re-ejecutó tras WP13 (no había emulador). El APK de tests
+  compila; los 9 `@Test` instrumentados (3 clases, incluido `MinutaFormScreenTest`) siguen
+  pendientes de correr en un dispositivo. La corrida de 6 tests en `Pixel_10` documentada en
+  `tests.txt` es de WP11.
+- La evidencia del `401` (`401.txt`) es de la versión anterior de `RestaurarSesionUseCase`, que ahora
+  devuelve `Usuario?` en vez de `Boolean`; conviene repetirla con el código actual.
 - Fase 2 ya está cerrada (`v0.3.0-fase2`); solo quedan pendientes las capturas de consola de Render
   y Firebase, que no se inventaron. Ver `docs/evidencias/fase-2/README.md`.
 

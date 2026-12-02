@@ -10,8 +10,9 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `docs/FASE_3_PLAN.md` for the WP11–WP14 roadmap and `docs/evidencias/fase-3/README.md` for what
 WP10 actually delivered.
 
-**Last verified against the repo:** 2026-12-02 (branch `CopiaHugo`, HEAD `HASH_PENDIENTE`; check
-`git log -1` for the current HEAD, since this file is versioned too). On 2026-11-30 `migrar:apply`
+**Last verified against the repo:** 2026-12-02 (branch `CopiaHugo`, after the WP13 fix commit `f925f`
+and its evidence commit; check `git log -1` for the current HEAD, since this file is versioned too).
+On 2026-11-30 `migrar:apply`
 was executed and the Postman collection passed against Render; on 2026-12-01 `storage.rules`,
 `firestore.rules` and the indexes were deployed, tag `v0.3.0-fase2` was created, and WP10 was
 merged into `CopiaHugo` from `sagochapu` (`6cd4e`). On 2026-12-02 WP13 arrived from `sagochapu`
