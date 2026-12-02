@@ -1,6 +1,5 @@
 package com.sago.minutas.navigation
 
-import androidx.activity.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,7 +31,6 @@ import com.sago.minutas.minutas.ui.list.MinutaListScreen
 import com.sago.minutas.minutas.ui.list.MinutaListViewModel
 import com.sago.minutas.minutas.ui.gerente.MinutaBandejaGerenteScreen
 import com.sago.minutas.minutas.ui.gerente.MinutaBandejaGerenteViewModel
-import com.sago.minutas.uisago.screens.PantallaDiseñoSAGO
 
 @Composable
 fun SagoNavHost(
@@ -42,7 +40,7 @@ fun SagoNavHost(
     val sessionState = sessionViewModel.state.collectAsStateWithLifecycle().value
 
     if (sessionState is SessionUiState.Loading) {
-        PantallaDiseñoSAGO()
+        PantallaCargando()
         return
     }
 
@@ -109,7 +107,6 @@ fun SagoNavHost(
         }
 
         composable(Route.MINUTA_DETALLE) { backStackEntry ->
-            val activity = LocalActivity.current
             val minutaId = backStackEntry.arguments?.getString("minutaId") ?: ""
             if (minutaId.isBlank()) {
                 MinutaListScreen(
@@ -133,7 +130,6 @@ fun SagoNavHost(
                             popUpTo(Route.MINUTA_DETALLE) { inclusive = true }
                         }
                     },
-                    activity = activity,
                     viewModel = hiltViewModel(),
                 )
             }

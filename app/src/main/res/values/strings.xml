@@ -11,10 +11,12 @@
     <string name="login_error_generic">No se pudo iniciar sesión. Intenta de nuevo.</string>
 
     <string name="error_network">Sin conexión con el servidor</string>
+    <string name="error_unknown">Ocurrió un error inesperado</string>
     <string name="error_unauthorized">Tu sesión expiró. Inicia sesión de nuevo.</string>
     <string name="error_forbidden">No tienes permiso para realizar esta acción</string>
 
     <string name="logout">Cerrar sesión</string>
+    <string name="sesion_restaurando">Restaurando sesión…</string>
 
     <!-- Minutas: lista -->
     <string name="minuta_lista_titulo">Mis minutas</string>
@@ -66,4 +68,5 @@
     <string name="minuta_capturar_foto">Capturar foto</string>
     <string name="minuta_foto">Foto de la minuta</string>
     <string name="error_al_subir_foto">No se pudo subir la foto (%s)</string>
+    <string name="error_al_leer_foto">No se pudo leer la imagen seleccionada</string>
 </resources>

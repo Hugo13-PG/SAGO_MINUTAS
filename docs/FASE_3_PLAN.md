@@ -869,7 +869,7 @@ mínima (se activa de verdad en Fase 4).
 |---|---|---|
 | `MinutaFormScreen` | `MinutaFormViewModel` | `cargando`, `guardando`, `error`, `exito`; validación de cliente, fecha, hora y actividades |
 | `MinutaListScreen` | `MinutaListViewModel` | `cargando`, `minutas`, `error`, `pagina`, `hayMas` |
-| `MinutaDetailScreen` | `MinutaDetailViewModel` | `minuta`, `error`; botones Autorizar/Rechazar si `rol == gerente` |
+| `MinutaDetailScreen` | `MinutaDetailViewModel` | `minuta`, `error`, `fotoError`; muestra la foto y permite subir una nueva (Autorizar/Rechazar viven en la bandeja del gerente) |
 | `ClienteDropdown` | — | consume `GetClientesUseCase`; reemplaza la lista hardcodeada |
 
 **Reglas de rol en la app:**
@@ -881,6 +881,31 @@ mínima (se activa de verdad en Fase 4).
 
 **Verificación WP13:** `grep` sin Firestore (§8), build y prueba manual de crear/listar contra
 Render con los dos roles.
+
+**Estado real (2026-12-02).** WP13 llegó de otro integrante como fast-forward a `CopiaHugo`
+(`sagochapu`, tip `014f1`) y **no compilaba**. Se corrigió aquí:
+
+- `MinutaDetailScreen.kt`: faltaban los imports `LaunchedEffect` y `height`; el último commit los
+  había borrado dejando las llamadas. El selector de foto pasó de `registerForActivityResult` con
+  `LocalActivity` a `rememberLauncherForActivityResult`, que es lo idiomático y no necesita el
+  `Activity` a mano.
+- `SagoNavHost.kt`: el import era `androidx.activity.LocalActivity`; se eliminó al no ser necesario.
+- `MinutaDetailViewModel.kt`: `RequestBody.create(bytes, MediaType.parse(...))` (orden inválido en
+  OkHttp 4) → `bytes.toRequestBody("image/*".toMediaType())`. El error de subida ahora se guarda en
+  `fotoError` y se muestra con `error_al_subir_foto`, separado del error de carga.
+- `MinutaFormScreenTest.kt`: el fake del repositorio no implementaba `subirFoto(id, foto)` (el
+  cambio de `014f1`), así que `assembleDebugAndroidTest` fallaba; además el assert de
+  `VALIDATION_ERROR` era exacto y no podía pasar. Ambos corregidos.
+- `MinutaApi`/textos: `mensajeError()` (`core/ui`) traduce `error_network`, `error_unknown`,
+  `error_foto`, `401` y `403`; las claves desconocidas (p. ej. `VALIDATION_ERROR`) se muestran tal
+  cual para no ocultar la causa.
+- `uisago/screens/minutascreen.kt` (Firestore directo) **eliminado**; su único uso restante era la
+  pantalla de carga, sustituida por `navigation/PantallaCargando.kt`.
+
+Verificado en esta máquina el 2026-12-02: `assembleDebug` ✅, `assembleDebugAndroidTest` ✅,
+`testDebugUnitTest` (28 tests, 0 fallos) ✅ y `lintDebug` (0 errores, 34 warnings) ✅. Los cuatro
+puntos del Checkpoint 3 siguen **sin marcar**: requieren ejecutar la app contra Render con los dos
+roles y eso no se hizo en esta sesión.
 
 ---
 
@@ -988,6 +1013,13 @@ en el back stack.
 - [ ] El operador ve su historial; el gerente ve la bandeja `Pendiente`.
 - [ ] El gerente autoriza y el estatus cambia en la API; el operador recibe `403` si lo intenta.
 - [ ] `ClienteDropdown` sale de `GET /clientes`, no de una lista hardcodeada.
+
+**Estado 2026-12-02:** el código de los cuatro puntos existe y compila, y `ClienteDropdown` consume
+`ClienteListViewModel` → `GetClientesUseCase` (sin listas hardcodeadas), pero **ninguno se ha
+verificado en runtime** contra Render con los dos roles: el emulador se apagó y esta sesión solo
+cubrió compilación, tests JVM y lint. Por eso los cuatro siguen sin marcar. Además falta ejecutar
+`connectedDebugAndroidTest` con el nuevo `MinutaFormScreenTest`; compila, pero no se ha corrido en
+un dispositivo.
 
 ### Checkpoint 4 — fin de WP14 (DoD)
 

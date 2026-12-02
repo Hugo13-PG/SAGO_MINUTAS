@@ -1,13 +1,13 @@
 package com.sago.minutas.minutas.ui.detail
 
-import android.app.Activity
-import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -18,8 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,13 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
+import com.sago.minutas.core.ui.mensajeError
 import com.sago.minutas.core.ui.theme.SagoInk
 
 @Composable
 fun MinutaDetailScreen(
     minutaId: String,
     onVolver: () -> Unit,
-    activity: ComponentActivity,
     viewModel: MinutaDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,11 +45,11 @@ fun MinutaDetailScreen(
         }
     }
 
-    val capturarFotoLauncher = remember(activity) {
-        activity.registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) {
-                viewModel.subirFoto(minutaId, uri)
-            }
+    val capturarFotoLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            viewModel.subirFoto(minutaId, uri)
         }
     }
 
@@ -65,7 +65,7 @@ fun MinutaDetailScreen(
 
         state.error?.let { errorKey ->
             Text(
-                text = stringResource(R.string.error_al_cargar_minutas, errorKey),
+                text = stringResource(R.string.error_al_cargar_minutas, mensajeError(errorKey)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -165,6 +165,14 @@ fun MinutaDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(text = stringResource(R.string.minuta_subir_foto))
+                    }
+
+                    state.fotoError?.let { errorKey ->
+                        Text(
+                            text = stringResource(R.string.error_al_subir_foto, mensajeError(errorKey)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             }

@@ -124,7 +124,7 @@ class MinutaFormScreenTest {
         composeRule.onNodeWithText("Hora (HH:mm)").performTextInput("09:30")
         composeRule.onNodeWithText("Crear minuta").performClick()
 
-        composeRule.onNodeWithText("VALIDATION_ERROR").assertIsDisplayed()
+        composeRule.onNodeWithText("VALIDATION_ERROR", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -216,5 +216,6 @@ private class FakeMinutaRepository : MinutaRepository {
     override suspend fun cambiarEstatus(id: String, estatus: String): ApiResult<Minuta> =
         throw UnsupportedOperationException()
 
-    override suspend fun subirFoto(id: String): ApiResult<Minuta> = throw UnsupportedOperationException()
+    override suspend fun subirFoto(id: String, foto: okhttp3.MultipartBody.Part): ApiResult<Minuta> =
+        throw UnsupportedOperationException()
 }

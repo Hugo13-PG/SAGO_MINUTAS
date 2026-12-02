@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
+import com.sago.minutas.core.ui.mensajeError
 import com.sago.minutas.auth.ui.SessionUiState
 import com.sago.minutas.core.session.Rol
 import com.sago.minutas.core.ui.theme.SagoInk
@@ -67,7 +68,7 @@ fun MinutaListScreen(
 
         state.error?.let { errorKey ->
             Text(
-                text = stringResource(R.string.error_al_cargar_minutas, errorKey),
+                text = stringResource(R.string.error_al_cargar_minutas, mensajeError(errorKey)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )

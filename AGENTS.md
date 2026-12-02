@@ -10,11 +10,12 @@ standalone React/Vite admin dashboard in `app/web`. A Node/TypeScript REST API n
 `docs/FASE_3_PLAN.md` for the WP11–WP14 roadmap and `docs/evidencias/fase-3/README.md` for what
 WP10 actually delivered.
 
-**Last verified against the repo:** 2026-12-01 (branch `CopiaHugo`, HEAD `6cd4e`; check
+**Last verified against the repo:** 2026-12-02 (branch `CopiaHugo`, HEAD `HASH_PENDIENTE`; check
 `git log -1` for the current HEAD, since this file is versioned too). On 2026-11-30 `migrar:apply`
 was executed and the Postman collection passed against Render; on 2026-12-01 `storage.rules`,
 `firestore.rules` and the indexes were deployed, tag `v0.3.0-fase2` was created, and WP10 was
-merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
+merged into `CopiaHugo` from `sagochapu` (`6cd4e`). On 2026-12-02 WP13 arrived from `sagochapu`
+(tip `014f1`, which did not compile and was fixed here — see below).
 
 ## Phase status
 
@@ -23,7 +24,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10–WP13 delivered on `sagochapu` (HEAD `79bb93d`, pushed to `origin/sagochapu`): Hilt/KSP, Retrofit/OkHttp/serialization, DataStore, Credential Manager, Firebase Auth, `auth/` flow, minutas CRUD (`listar`, `obtener`, `crear`, `cambiarEstatus`, `subirFoto`), `clientes` catálogo + `ClienteDropdown`, navegación por rol (operador → lista, gerente → bandeja `Pendiente`), detalle de minuta, 28 unit tests, 6 instrumented tests, `assembleDebug`/`testDebugUnitTest`/`lintDebug` en verde. WP14 (DoD final, tests de UI Compose, foto upload en pantalla) pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10–WP13 delivered (WP13 arrived from `sagochapu`/`CopiaHugo` at tip `014f1` on 2026-12-02): Hilt/KSP, Retrofit/OkHttp/serialization, DataStore, Credential Manager, Firebase Auth, `auth/` flow, minutas CRUD (`listar`, `obtener`, `crear`, `cambiarEstatus`, `subirFoto`), `clientes` catálogo + `ClienteDropdown`, navegación por rol (operador → lista, gerente → bandeja `Pendiente`), detalle de minuta con subida de foto, y el `minutascreen.kt` legacy con Firestore **eliminado**. Ojo: `014f1` **no compilaba**; se corrigió el 2026-12-02 (imports `LaunchedEffect`/`height`, `LocalActivity`, `RequestBody` y el fake del test Compose) y se verificó en esta máquina: `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` (28 tests, 0 fallos) y `lintDebug` (0 errores, 34 warnings) en verde. WP14 (DoD final, más tests de UI Compose y ejecutar el test instrumentado nuevo) pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -68,6 +69,17 @@ and SHA-256, and `google-services.json` was regenerated keeping both package cli
 `docs/FASE_3_PLAN.md` already contains WP10, which was implemented by another team member, so treat
 that section as the record of what exists and WP11–WP14 as the remaining roadmap.
 
+WP13 (from another team member) reached `CopiaHugo` on 2026-12-02 as a fast-forward from `sagochapu`
+(tip `014f1`): API-based minutas screens (`list/`, `form/`, `detail/`, `gerente/`), the `clientes`
+catalog with `ClienteDropdown`, navigation by role and photo upload. **Its tip did not compile**: the
+last commit deleted the `LaunchedEffect` import while keeping the call, and also missed `height`,
+`androidx.activity.compose.LocalActivity` and OkHttp 4's `toRequestBody`. The fake repository in the
+new Compose test still had the old `subirFoto(id)` signature, so `assembleDebugAndroidTest` failed
+too. All of it was fixed on 2026-12-02, the legacy Firestore `uisago/screens/minutascreen.kt` was
+deleted (its only remaining use was a "loading" screen, now `navigation/PantallaCargando.kt`), and
+`assembleDebug` + `assembleDebugAndroidTest` + `testDebugUnitTest` (28 tests) + `lintDebug` pass on
+this machine. `connectedDebugAndroidTest` was **not** re-run after WP13 (no emulator at the time).
+
 ## Build & run — Android
 
 `java` is not on PATH. The Gradle wrapper needs the Android Studio JBR:
@@ -90,15 +102,17 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   team member must register their own debug SHA-1 in Firebase to test the real login.
 - `android.disallowKotlinSourceSets=false` is set in `gradle.properties` so KSP can add generated
   sources under AGP 9's built-in Kotlin. It emits one experimental-option warning.
-- Verified on 2026-12-01 on `sagochapu` (HEAD `79bb93d`): `assembleDebug`, `testDebugUnitTest`
-  (28 tests, 0 failures) and `lintDebug` all pass; `git diff --check` is clean apart from Git's
-  LF→CRLF notices. Kotlin still warns about deprecated `Divider` / `Modifier.menuAnchor()` in the
-  legacy `minutascreen.kt`.
+- Verified on 2026-12-02 on `CopiaHugo`: `assembleDebug`, `assembleDebugAndroidTest`,
+  `testDebugUnitTest` (28 tests, 0 failures) and `lintDebug` (0 errors, 34 warnings) all pass;
+  `git diff --check` is clean apart from Git's LF→CRLF notices. This verification is what proved
+  that the WP13 tip `014f1` was **broken** (it did not compile) before its fixes were applied.
 - WP11 verified on 2026-12-01: `HttpClientFactory` adds `HttpLoggingInterceptor` (`BODY` in debug,
   `Authorization` redacted) and 30 s connect/read/write timeouts; `DataStoreSessionManager` receives
   `DataStore<Preferences>` from Hilt (`SessionDataStore.kt` + `AppModule.provideSessionDataStore`).
-  `testDebugUnitTest` passes with 28 tests (0 failures), `connectedDebugAndroidTest` with 6 tests on
-  `Pixel_10` (API 37), and `lintDebug` / `assembleDebug` are green. The login screen was confirmed
+  `testDebugUnitTest` passes with 28 tests (0 failures) on 2026-12-01 and `connectedDebugAndroidTest`
+  ran 6 tests on `Pixel_10` (API 37) at WP11; after WP13 the suite has 9 `@Test` in 3 classes, which
+  compile (`assembleDebugAndroidTest`) but were not executed again. `lintDebug` / `assembleDebug`
+  are green. The login screen was confirmed
   with `uiautomator` after the refactor. The real Google login was verified on 2026-12-01 with
   `hugoponcegonzalez50@gmail.com`: `POST /auth/google` → `200` with `rol: "gerente"`, the session
   persisted in DataStore (1328 bytes) and, after `am force-stop`, `GET /auth/me` → `200` with
@@ -201,11 +215,13 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 
 Android now has **28 unit tests** in 9 classes under `app/src/test/` (auth repository, login/restore
 use cases, login ViewModel, `AuthInterceptor`, `safeApiCall`, `HttpClientFactory`,
-`DataStoreSessionManagerTest` with an in-memory DataStore, plus shared fakes). There are also
-**6 instrumented tests** in 2 classes under `app/src/androidTest/`, including
-`DataStoreSessionManagerInstrumentedTest`, which uses a real file-backed DataStore (the JVM variant
-cannot replace an existing file on Windows). The auto-generated `ExampleUnitTest` still exists.
-`lintDebug` passes. There is no CI workflow yet; `.github/` only contains PR and issue templates.
+`DataStoreSessionManagerTest` with an in-memory DataStore, plus shared fakes). There are also **9
+instrumented `@Test` in 3 classes** under `app/src/androidTest/`: `DataStoreSessionManagerInstrumentedTest`
+(real file-backed DataStore; the JVM variant cannot replace an existing file on Windows),
+`MinutaFormScreenTest` (Compose UI, added by WP13) and the auto-generated `ExampleInstrumentedTest`
+counterpart. All instrumented sources compile, but only the 6 WP11 tests were run on a device; the
+Compose test still needs an emulator run. `lintDebug` passes with 0 errors. There is no CI workflow
+yet; `.github/` only contains PR and issue templates.
 
 ## Web dashboard (`app/web`)
 
@@ -246,13 +262,13 @@ until WP13.
   `hugoponcegonzalez50@gmail.com` is already `gerente`. Changing `ADMIN_EMAILS` does **not** change a
   role already stored in Firestore. WP13 delivers navigation by role (operador → `MINUTA_LISTA`,
   gerente → `MINUTA_BANDEJA_GERENTE`).
-- There is **no** `FirebaseFirestore` in `auth/`, `core/`, `navigation/` or `MainActivity`. The old
+- `auth/**`, `core/**`, `navigation/**` and `MainActivity` contain no Firestore code. The old
   plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed.
-- `uisago/screens/minutascreen.kt` is still legacy: all state, validation and Firestore calls sit
-  in the composable, its strings are hardcoded and the camera bitmap stays in memory. It remains as
-  a temporary destination; WP13 added the API-based minutas screens (`minutas/`) alongside it.
-- Photo capture there uses `ActivityResultContracts.TakePicturePreview()`; no `CAMERA` permission is
-  declared because it delegates to the system camera app. Switching to CameraX requires adding it.
+- There is **no** `FirebaseFirestore` anywhere in `app/src`: the legacy
+  `uisago/screens/minutascreen.kt` (hardcoded strings, in-composable Firestore writes) was deleted on
+  2026-12-02, and its only remaining use — a loading screen while restoring the session — is now
+  `navigation/PantallaCargando.kt`. All minuta data goes through the API screens in `minutas/`. The
+  old plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed earlier.
 - Real Firestore data after `migrar:apply` (2026-11-30): `usuarios` (7 docs: 5 legacy **without
   `contrasena`**, `activo: false`, `proveedor: "legacy"`, `migrado: false`; plus the two Google
   profiles `qa@sagominutas.test` — `rol: gerente` — and `bryan171005@gmail.com` — `rol: operador`),
