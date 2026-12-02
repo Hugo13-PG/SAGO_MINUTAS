@@ -95,7 +95,8 @@ las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de
 
 Las evidencias locales de la base arquitectónica Android, el login con Google/API y WP11 viven en
 [`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, **28 tests
-unitarios + 6 instrumentados**, lint, `git diff --check` y la pantalla de login confirmada con
-`uiautomator`. El login real con Google queda pendiente de probar en dispositivo/emulador; el SHA-1
-de debug y el Web client ID ya están configurados, y no se capturaron tokens ni pantallas
-autenticadas.
+unitarios + 6 instrumentados**, lint, `git diff --check`, la pantalla de login confirmada con
+`uiautomator` y el **login real con Google** verificado el 2026-12-01: `POST /auth/google` → `200`
+con `rol: "gerente"`, sesión persistida y `GET /auth/me` → `200` con `Authorization` redactado tras
+reiniciar el proceso (`login-real-google.txt`, `sesion-restaurada.png`). No se capturaron tokens ni
+contenido de DataStore. Quedan pendientes el logout explícito y el camino `401` en runtime.

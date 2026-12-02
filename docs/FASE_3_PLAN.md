@@ -947,12 +947,19 @@ en el back stack.
 
 ### Checkpoint 2 — fin de WP11 + WP12
 
-- [ ] Login real con Google contra Render (`200` y `rol` correcto).
-- [ ] `Authorization` presente en las llamadas (verificar con `HttpLoggingInterceptor` en debug).
-      *(Interceptor configurado y cubierto por `HttpClientFactoryTest`; falta la evidencia runtime
-      porque requiere completar el login en el emulador.)*
+- [x] Login real con Google contra Render (`200` y `rol` correcto). Verificado el 2026-12-01 con
+      `hugoponcegonzalez50@gmail.com`: `POST /auth/google` → `200` y `rol: "gerente"`; evidencia en
+      `evidencias/fase-3/login-real-google.txt`.
+- [x] `Authorization` presente en las llamadas (verificar con `HttpLoggingInterceptor` en debug).
+      Verificado en runtime: `GET /auth/me` → `200` con `Authorization: ██` (redactado) tras
+      reiniciar el proceso. Evidencia en `evidencias/fase-3/login-real-google.txt`.
 - [ ] Logout limpia DataStore y vuelve a login.
+      *(No verificado de forma deliberada. Entre los dos inicios de sesión del 2026-12-01 el archivo
+      de DataStore se midió en 0 bytes, pero no se determinó si fue un logout manual o la muerte del
+      proceso; ver observaciones de `login-real-google.txt`.)*
 - [ ] Un `401` del backend devuelve a login sin crash.
+      *(Cubierto por tests unitarios de `AuthRepositoryImpl`/`safeApiCall`, pero sin prueba en
+      runtime.)*
 
 ### Checkpoint 3 — fin de WP13
 

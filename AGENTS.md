@@ -23,7 +23,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) and WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP12 code exists but the real Google-login QA is still pending; WP13–WP14 not started | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) and WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP12 code exists and the real Google login was verified on `Pixel_10` on 2026-12-01 (`POST /auth/google` `200`, `GET /auth/me` `200` with redacted `Authorization`, session restored after `force-stop`); logout/`401` runtime QA and WP13–WP14 are pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -102,7 +102,12 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   `DataStore<Preferences>` from Hilt (`SessionDataStore.kt` + `AppModule.provideSessionDataStore`).
   `testDebugUnitTest` passes with 28 tests (0 failures), `connectedDebugAndroidTest` with 6 tests on
   `Pixel_10` (API 37), and `lintDebug` / `assembleDebug` are green. The login screen was confirmed
-  with `uiautomator` after the refactor, but the real Google login is still pending.
+  with `uiautomator` after the refactor. The real Google login was verified on 2026-12-01 with
+  `hugoponcegonzalez50@gmail.com`: `POST /auth/google` → `200` with `rol: "gerente"`, the session
+  persisted in DataStore (1328 bytes) and, after `am force-stop`, `GET /auth/me` → `200` with
+  `Authorization: ██` and the app opened directly on the minuta screen. Evidence in
+  `docs/evidencias/fase-3/login-real-google.txt` and `sesion-restaurada.png`. Explicit logout and
+  the runtime `401` path are still unverified.
 - `namespace` and `applicationId` are both `com.sago.minutas` since 2026-12-01. Firebase project
   `sago-minutas` now has a second Android app (`1:672807690917:android:d3ca2ef77f4cd0f38c234c`,
   display name `SAGO Minutas`) with the debug SHA-1 `371bd227…` and SHA-256 `ac25cfe0…`; the old
@@ -230,6 +235,13 @@ until WP13.
 - `auth/` flow: Credential Manager Google ID token → Firebase Auth → Firebase ID token →
   `POST /auth/google`; `LoginViewModel` exposes loading/success/error and `SessionViewModel` restores
   and observes the session. Logout clears DataStore, Firebase Auth and credential state.
+- **There is no per-role login.** Everyone signs in with the same "Continuar con Google" button; the
+  role is decided by the API (`backend/src/auth/auth.service.ts:53`): an existing Firestore
+  `usuarios/{uid}.rol` wins, otherwise an email in `ADMIN_EMAILS` becomes `gerente`, otherwise
+  `operador` (a new profile is created with `activo: true`). `403 Usuario inactivo` blocks disabled
+  accounts. On Render `ADMIN_EMAILS=qa@sagominutas.test`, but the profile created on 2026-12-01 for
+  `hugoponcegonzalez50@gmail.com` is already `gerente`. Changing `ADMIN_EMAILS` does **not** change a
+  role already stored in Firestore. The UI is still identical for both roles until WP13.
 - There is **no** `FirebaseFirestore` in `auth/`, `core/`, `navigation/` or `MainActivity`. The old
   plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed.
 - `uisago/screens/minutascreen.kt` is still legacy: all state, validation and Firestore calls sit

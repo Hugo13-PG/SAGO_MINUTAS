@@ -1,11 +1,10 @@
-# Evidencias — Fase 3 (WP10)
+# Evidencias — Fase 3 (WP10, WP11 y login real)
 
-**Fecha:** 2026-11-30
-**Rama:** `sagochapu`
-**Base:** `32861ca`
-**Alcance:** base arquitectónica Android, autenticación con Google/API y WP11 (red, sesión y DI).
-WP12 tiene el código completo pero le falta la prueba real de login; WP13 (minutas vía API) queda
-para la siguiente entrega.
+**Fecha:** 2026-12-01
+**Rama:** `CopiaHugo`
+**Base:** `ee732` (WP11)
+**Alcance:** base arquitectónica Android, autenticación con Google/API, WP11 (red, sesión y DI) y la
+prueba real de login con Google. WP13 (minutas vía API) queda para la siguiente entrega.
 
 Esta carpeta contiene evidencia **local y reproducible**. No se capturó ningún Firebase ID token ni
 se inventaron capturas de Firebase, Render o Storage.
@@ -20,8 +19,15 @@ se inventaron capturas de Firebase, Render o Storage.
 | Lint | `tests.txt` | `lintDebug` con `EXIT_CODE=0` | ✅ |
 | Diff de whitespace | `tests.txt` | `git diff --check` con `EXIT_CODE=0` (solo avisos LF→CRLF de Git) | ✅ |
 | Pantalla de login (sin sesión) | `login-pantalla.png`, `login-pantalla.txt` | La app arranca con Hilt/DataStore tras WP11 y muestra el login; el `.txt` es el volcado real de `uiautomator` | ✅ |
-| Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: probar en dispositivo/emulador; SHA-1 y Web client ID ya configurados |
+| Login real con Google | `login-real-google.txt` | `POST /auth/google` → `200` con `rol: "gerente"`; sesión persistida (1328 bytes) y `GET /auth/me` → `200` con `Authorization: ██` tras reiniciar el proceso | ✅ |
+| Sesión restaurada en arranque en frío | `sesion-restaurada.png` | Tras `am force-stop`, la app entra directo a la pantalla de minuta sin pasar por el login | ✅ |
+| Logout explícito y camino `401` en runtime | — | Limpieza de DataStore y vuelta a login | ⏳ pendiente |
 | Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP13 |
+
+El detalle de la corrida real (líneas de logcat ya filtradas, rol devuelto por la API y árbol de
+accesibilidad) está en `login-real-google.txt`. El cuerpo de `POST /auth/google` contiene el
+`idToken` de Google y **no** se guarda; el header `Authorization` aparece redactado por el
+interceptor.
 
 ## Correcciones posteriores a la revisión
 
@@ -122,8 +128,10 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 
 ## 5. Pendiente y no verificado
 
-- Probar el login en un dispositivo/emulador con el SHA-1 de depuración registrado en Firebase y
-  el Web client ID pasado por `-PgoogleWebClientId`. No se capturaron tokens.
+- ~~Probar el login en un dispositivo/emulador con el SHA-1 de depuración registrado en Firebase y
+  el Web client ID pasado por `-PgoogleWebClientId`.~~ Verificado el 2026-12-01 en `Pixel_10`
+  (API 37) con `hugoponcegonzalez50@gmail.com`: ver `login-real-google.txt`. No se capturaron tokens.
+- Logout explícito (limpieza de DataStore) y camino `401` en runtime.
 - WP13: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
   total de strings de `minutascreen.kt`. WP11 ya cubrió red, sesión y DI.
 - Test de UI Compose del formulario y QA en dispositivo.
