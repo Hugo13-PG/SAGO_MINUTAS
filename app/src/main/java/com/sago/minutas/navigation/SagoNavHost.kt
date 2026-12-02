@@ -21,6 +21,9 @@ import com.sago.minutas.R
 import com.sago.minutas.auth.ui.LoginScreen
 import com.sago.minutas.auth.ui.SessionUiState
 import com.sago.minutas.auth.ui.SessionViewModel
+import com.sago.minutas.core.session.Rol
+import com.sago.minutas.minutas.ui.form.MinutaFormScreen
+import com.sago.minutas.minutas.ui.list.MinutaListScreen
 import com.sago.minutas.uisago.screens.PantallaDiseñoSAGO
 
 @Composable
@@ -28,17 +31,20 @@ fun SagoNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
     val sessionViewModel: SessionViewModel = hiltViewModel()
-    val sessionState by sessionViewModel.state.collectAsStateWithLifecycle()
+    val sessionState = sessionViewModel.state.collectAsStateWithLifecycle().value
 
     if (sessionState is SessionUiState.Loading) {
-        SplashScreen()
+        PantallaDiseñoSAGO()
         return
     }
 
-    val startDestination = if (sessionState is SessionUiState.Authenticated) {
-        Route.MINUTA
-    } else {
-        Route.LOGIN
+    val startDestination = when (sessionState) {
+        is SessionUiState.Authenticated -> if (sessionState.rol == Rol.GERENTE) {
+            Route.MINUTA_BANDEJA_GERENTE
+        } else {
+            Route.MINUTA_LISTA
+        }
+        else -> Route.LOGIN
     }
 
     NavHost(
@@ -47,15 +53,51 @@ fun SagoNavHost(
     ) {
         composable(Route.LOGIN) {
             LoginScreen(
-                onLoginSuccess = {
-                    navController.navigate(Route.MINUTA) {
+                onLoginSuccess = { usuario ->
+                    navController.navigate(
+                        if (usuario.rol == Rol.GERENTE) {
+                            Route.MINUTA_BANDEJA_GERENTE
+                        } else {
+                            Route.MINUTA_LISTA
+                        }
+                    ) {
                         popUpTo(Route.LOGIN) { inclusive = true }
                     }
                 },
             )
         }
 
-        composable(Route.MINUTA) {
+        composable(Route.MINUTA_LISTA) {
+            MinutaListScreen(
+                onNuevaMinuta = {
+                    navController.navigate(Route.MINUTA_FORMULARIO)
+                },
+                onLogout = {
+                    sessionViewModel.onLogout()
+                    navController.navigate(Route.LOGIN) {
+                        popUpTo(Route.MINUTA_LISTA) { inclusive = true }
+                    }
+                },
+                sessionUiState = sessionState,
+            )
+        }
+
+        composable(Route.MINUTA_FORMULARIO) {
+            MinutaFormScreen(
+                onMinutaCreada = { minuta ->
+                    navController.navigate(Route.MINUTA_LISTA) {
+                        popUpTo(Route.MINUTA_FORMULARIO) { inclusive = true }
+                    }
+                },
+                onVolver = {
+                    navController.navigate(Route.MINUTA_LISTA) {
+                        popUpTo(Route.MINUTA_FORMULARIO) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable(Route.MINUTA_BANDEJA_GERENTE) {
             Box(modifier = Modifier.fillMaxSize()) {
                 PantallaDiseñoSAGO()
 
@@ -63,7 +105,7 @@ fun SagoNavHost(
                     onClick = {
                         sessionViewModel.onLogout()
                         navController.navigate(Route.LOGIN) {
-                            popUpTo(Route.MINUTA) { inclusive = true }
+                            popUpTo(Route.MINUTA_BANDEJA_GERENTE) { inclusive = true }
                         }
                     },
                     modifier = Modifier
@@ -72,6 +114,16 @@ fun SagoNavHost(
                 ) {
                     Text(text = stringResource(R.string.logout))
                 }
+            }
+        }
+
+        composable(Route.MINUTA_DETALLE) { backStackEntry ->
+            val minutaId = backStackEntry.arguments?.getString("minutaId") ?: ""
+            Box(modifier = Modifier.fillMaxSize()) {
+                Text(
+                    text = stringResource(R.string.minuta_detalle_titulo, minutaId),
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
         }
     }

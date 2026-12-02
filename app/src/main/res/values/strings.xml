@@ -15,4 +15,33 @@
     <string name="error_forbidden">No tienes permiso para realizar esta acción</string>
 
     <string name="logout">Cerrar sesión</string>
+
+    <!-- Minutas: lista -->
+    <string name="minuta_lista_titulo">Mis minutas</string>
+    <string name="minuta_lista_rol">Rol</string>
+    <string name="error_al_cargar_minutas">No se pudieron cargar las minutas (%s)</string>
+    <string name="minuta_lista_vacia">No hay minutas registradas.</string>
+    <string name="minuta_sin_cliente">Sin cliente</string>
+    <string name="minuta_estatus">Estatus</string>
+    <string name="minuta_fecha">Fecha</string>
+    <string name="minuta_nueva">Nueva minuta</string>
+
+    <!-- Minutas: formulario -->
+    <string name="minuta_formulario_titulo">Nueva minuta</string>
+    <string name="minuta_campo_cliente">Cliente</string>
+    <string name="minuta_campo_vendedor">Vendedor</string>
+    <string name="minuta_campo_fecha">Fecha (yyyy-mm-dd o dd/mm/yyyy)</string>
+    <string name="minuta_campo_hora">Hora (HH:mm)</string>
+    <string name="minuta_campo_detalles">Detalles</string>
+    <string name="minuta_campo_actividades">Actividades</string>
+    <string name="minuta_actividad_talachear">Talachear</string>
+    <string name="minuta_actividad_semaforear">Semaforear</string>
+    <string name="minuta_actividad_recolectar_desecho">Recolección de desecho</string>
+    <string name="minuta_actividad_recolectar_renovado">Recolección de renovado</string>
+    <string name="error_al_crear_minuta">No se pudo crear la minuta (%s)</string>
+    <string name="minuta_boton_crear">Crear minuta</string>
+    <string name="minuta_boton_volver">Volver</string>
+
+    <!-- Minutas: detalle -->
+    <string name="minuta_detalle_titulo">Detalle de minuta %s</string>
 </resources>

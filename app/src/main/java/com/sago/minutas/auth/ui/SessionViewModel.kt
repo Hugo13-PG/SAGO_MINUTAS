@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sago.minutas.auth.domain.LogoutUseCase
 import com.sago.minutas.auth.domain.ObservarSesionUseCase
 import com.sago.minutas.auth.domain.RestaurarSesionUseCase
+import com.sago.minutas.core.session.Rol
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,7 +28,7 @@ class SessionViewModel @Inject constructor(
         viewModelScope.launch {
             val haySesion = restaurarSesionUseCase()
             _state.value = if (haySesion) {
-                SessionUiState.Authenticated
+                SessionUiState.Authenticated(rol = Rol.OPERADOR)
             } else {
                 SessionUiState.Unauthenticated
             }
@@ -37,7 +38,7 @@ class SessionViewModel @Inject constructor(
                     _state.value = if (session == null) {
                         SessionUiState.Unauthenticated
                     } else {
-                        SessionUiState.Authenticated
+                        SessionUiState.Authenticated(rol = session.rol)
                     }
                 }
                 .launchIn(this)

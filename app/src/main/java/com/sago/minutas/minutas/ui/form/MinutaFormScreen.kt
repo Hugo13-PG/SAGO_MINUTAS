@@ -1,0 +1,189 @@
+package com.sago.minutas.minutas.ui.form
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sago.minutas.R
+import com.sago.minutas.core.ui.theme.SagoInk
+
+@Composable
+fun MinutaFormScreen(
+    onMinutaCreada: (com.sago.minutas.minutas.domain.Minuta) -> Unit,
+    onVolver: () -> Unit,
+    viewModel: MinutaFormViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    var cliente by remember { mutableStateOf("") }
+    var vendedor by remember { mutableStateOf("") }
+    var fecha by remember { mutableStateOf("") }
+    var hora by remember { mutableStateOf("") }
+    var detalles by remember { mutableStateOf("") }
+    var talachear by remember { mutableStateOf(false) }
+    var semaforear by remember { mutableStateOf(false) }
+    var recolectarDesecho by remember { mutableStateOf(false) }
+    var recolectarRenovado by remember { mutableStateOf(false) }
+
+    state.minutaCreada?.let { minuta ->
+        onMinutaCreada(minuta)
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.minuta_formulario_titulo),
+            style = MaterialTheme.typography.headlineMedium,
+            color = SagoInk,
+        )
+
+        TextField(
+            value = cliente,
+            onValueChange = { cliente = it },
+            label = { Text(text = stringResource(R.string.minuta_campo_cliente)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        TextField(
+            value = vendedor,
+            onValueChange = { vendedor = it },
+            label = { Text(text = stringResource(R.string.minuta_campo_vendedor)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        TextField(
+            value = fecha,
+            onValueChange = { fecha = it },
+            label = { Text(text = stringResource(R.string.minuta_campo_fecha)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        TextField(
+            value = hora,
+            onValueChange = { hora = it },
+            label = { Text(text = stringResource(R.string.minuta_campo_hora)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        TextField(
+            value = detalles,
+            onValueChange = { detalles = it },
+            label = { Text(text = stringResource(R.string.minuta_campo_detalles)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.minuta_campo_actividades),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = talachear,
+                    onCheckedChange = { talachear = it },
+                )
+                Text(text = stringResource(R.string.minuta_actividad_talachear))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = semaforear,
+                    onCheckedChange = { semaforear = it },
+                )
+                Text(text = stringResource(R.string.minuta_actividad_semaforear))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = recolectarDesecho,
+                    onCheckedChange = { recolectarDesecho = it },
+                )
+                Text(text = stringResource(R.string.minuta_actividad_recolectar_desecho))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = recolectarRenovado,
+                    onCheckedChange = { recolectarRenovado = it },
+                )
+                Text(text = stringResource(R.string.minuta_actividad_recolectar_renovado))
+            }
+        }
+
+        state.error?.let { errorKey ->
+            Text(
+                text = stringResource(R.string.error_al_crear_minuta, errorKey),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
+        if (state.isLoading) {
+            androidx.compose.material3.CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
+
+        Button(
+            onClick = {
+                viewModel.crearMinuta(
+                    cliente = cliente,
+                    vendedor = vendedor,
+                    fecha = fecha,
+                    hora = hora,
+                    detalles = detalles,
+                    talachear = talachear,
+                    semaforear = semaforear,
+                    recolectarDesecho = recolectarDesecho,
+                    recolectarRenovado = recolectarRenovado,
+                )
+            },
+            enabled = !state.isLoading && cliente.isNotBlank() && vendedor.isNotBlank() && fecha.isNotBlank() && hora.isNotBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = stringResource(R.string.minuta_boton_crear))
+        }
+
+        TextButton(
+            onClick = onVolver,
+            modifier = Modifier.align(Alignment.End),
+        ) {
+            Text(text = stringResource(R.string.minuta_boton_volver))
+        }
+    }
+}

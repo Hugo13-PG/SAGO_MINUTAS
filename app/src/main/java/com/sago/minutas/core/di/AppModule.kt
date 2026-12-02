@@ -14,6 +14,8 @@ import com.sago.minutas.auth.domain.AuthRepository
 import com.sago.minutas.core.session.DataStoreSessionManager
 import com.sago.minutas.core.session.SessionManager
 import com.sago.minutas.core.session.sagoSessionDataStore
+import com.sago.minutas.minutas.data.MinutaRepositoryImpl
+import com.sago.minutas.minutas.domain.MinutaRepository
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Binds
 import dagger.Module
@@ -49,6 +51,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindMinutaRepository(impl: MinutaRepositoryImpl): MinutaRepository
 
     companion object {
         @Provides

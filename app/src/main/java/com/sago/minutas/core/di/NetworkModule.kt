@@ -3,6 +3,7 @@ package com.sago.minutas.core.di
 import com.sago.minutas.BuildConfig
 import com.sago.minutas.auth.data.remote.AuthApi
 import com.sago.minutas.core.network.ApiClient
+import com.sago.minutas.minutas.data.remote.MinutaApi
 import com.sago.minutas.core.network.AuthInterceptor
 import com.sago.minutas.core.network.HttpClientFactory
 import com.sago.minutas.core.session.SessionManager
@@ -46,4 +47,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideAuthApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMinutaApi(retrofit: Retrofit): MinutaApi = retrofit.create(MinutaApi::class.java)
 }
