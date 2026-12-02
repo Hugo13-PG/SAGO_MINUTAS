@@ -4,6 +4,7 @@ import com.sago.minutas.BuildConfig
 import com.sago.minutas.auth.data.remote.AuthApi
 import com.sago.minutas.core.network.ApiClient
 import com.sago.minutas.core.network.AuthInterceptor
+import com.sago.minutas.core.network.HttpClientFactory
 import com.sago.minutas.core.session.SessionManager
 import dagger.Module
 import dagger.Provides
@@ -32,9 +33,10 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient =
-        OkHttpClient.Builder()
-            .addInterceptor(authInterceptor)
-            .build()
+        HttpClientFactory.create(
+            authInterceptor = authInterceptor,
+            isDebug = BuildConfig.DEBUG,
+        )
 
     @Provides
     @Singleton

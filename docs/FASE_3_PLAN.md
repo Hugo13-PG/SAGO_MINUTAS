@@ -656,6 +656,22 @@ object AppModule {
 **Verificación WP11:** un test unitario de `safeApiCall` (con `MockWebServer` o un `HttpException`
 fabricado) y otro de `SessionManager` con un `DataStore` temporal. Sin red real.
 
+**Estado de entrega (2026-12-01):** implementado y verificado.
+
+- `core/network/HttpClientFactory` centraliza OkHttp: `HttpLoggingInterceptor` con `BODY` solo en
+  debug (y `redactHeader("Authorization")`), y timeouts de 30 s en connect, read y write.
+- `DataStoreSessionManager` recibe `DataStore<Preferences>` inyectado por Hilt
+  (`core/session/SessionDataStore.kt` + `AppModule.provideSessionDataStore`).
+- El test de sesión se dividió por una limitación de plataforma: DataStore 1.3 usa
+  `File.renameTo` en Android (`FileMoves.android.kt:33`) y en JVM/Windows no puede reemplazar un
+  archivo existente. Por eso `DataStoreSessionManagerTest` (JVM, `DataStore` en memoria) cubre las
+  claves, el rol y la limpieza, y `DataStoreSessionManagerInstrumentedTest` (emulador, archivo real)
+  cubre la persistencia real.
+- Resultado: 28 tests JVM (antes 20) y 6 tests instrumentados, 0 fallos; `lintDebug` y
+  `assembleDebug` en verde.
+- `BODY` también registra el cuerpo de `POST /auth/google`, que contiene el `idToken` de Google: la
+  evidencia runtime se filtra y **no** se commitea logcat crudo.
+
 ---
 
 ### WP12 — `auth`: Credential Manager, login y logout
@@ -870,6 +886,7 @@ Get-ChildItem app\src\main\java\com\sago\minutas -Recurse -Filter *.kt |
 3. **Tests unitarios** (`app/src/test/`):
    - `safeApiCallTest`: `HttpException` con `ApiErrorEnvelope` → `ApiResult.Error` con código.
    - `SessionManagerTest`: guardar y limpiar sesión con un `DataStore` temporal.
+     *(Ya entregado en WP11 como `DataStoreSessionManagerTest` + `DataStoreSessionManagerInstrumentedTest`.)*
    - `MinutaFormViewModelTest`: validación vacía, fecha inválida y `guardando` con repositorio fake.
    - `MinutaListViewModelTest`: `Success` pinta items y `Error` pinta mensaje (usar `turbine`).
 4. **Test de UI Compose** (`app/src/androidTest/`): `MinutaFormScreen` muestra error al guardar sin
@@ -932,6 +949,8 @@ en el back stack.
 
 - [ ] Login real con Google contra Render (`200` y `rol` correcto).
 - [ ] `Authorization` presente en las llamadas (verificar con `HttpLoggingInterceptor` en debug).
+      *(Interceptor configurado y cubierto por `HttpClientFactoryTest`; falta la evidencia runtime
+      porque requiere completar el login en el emulador.)*
 - [ ] Logout limpia DataStore y vuelve a login.
 - [ ] Un `401` del backend devuelve a login sin crash.
 

@@ -23,7 +23,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) — architecture, Hilt, network/session, Google login, logout, 20 tests; package tree and `applicationId` renamed to `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP11+ not started; no real Google-login QA yet | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) and WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP12 code exists but the real Google-login QA is still pending; WP13–WP14 not started | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -96,7 +96,13 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   LF→CRLF notices. Re-verified on `CopiaHugo` (`6cd4e`) after integrating WP10 and restoring
   `googleWebClientId`: `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug`
   pass, and `BuildConfig.GOOGLE_WEB_CLIENT_ID` is non-empty. Kotlin still warns about deprecated
-  `Divider` / `Modifier.menuAnchor()` in the legacy `minutascreen.kt` until WP11.
+  `Divider` / `Modifier.menuAnchor()` in the legacy `minutascreen.kt` until WP13.
+- WP11 verified on 2026-12-01: `HttpClientFactory` adds `HttpLoggingInterceptor` (`BODY` in debug,
+  `Authorization` redacted) and 30 s connect/read/write timeouts; `DataStoreSessionManager` receives
+  `DataStore<Preferences>` from Hilt (`SessionDataStore.kt` + `AppModule.provideSessionDataStore`).
+  `testDebugUnitTest` passes with 28 tests (0 failures), `connectedDebugAndroidTest` with 6 tests on
+  `Pixel_10` (API 37), and `lintDebug` / `assembleDebug` are green. The login screen was confirmed
+  with `uiautomator` after the refactor, but the real Google login is still pending.
 - `namespace` and `applicationId` are both `com.sago.minutas` since 2026-12-01. Firebase project
   `sago-minutas` now has a second Android app (`1:672807690917:android:d3ca2ef77f4cd0f38c234c`,
   display name `SAGO Minutas`) with the debug SHA-1 `371bd227…` and SHA-256 `ac25cfe0…`; the old
@@ -185,10 +191,13 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat lintDebug
 ```
 
-Android now has **20 unit tests** in 7 classes under `app/src/test/` (auth repository, login/restore
-use cases, login ViewModel, `AuthInterceptor`, `safeApiCall`, plus shared fakes). The auto-generated
-`ExampleUnitTest` still exists. `lintDebug` passes. There is no CI workflow yet; `.github/` only
-contains PR and issue templates.
+Android now has **28 unit tests** in 9 classes under `app/src/test/` (auth repository, login/restore
+use cases, login ViewModel, `AuthInterceptor`, `safeApiCall`, `HttpClientFactory`,
+`DataStoreSessionManagerTest` with an in-memory DataStore, plus shared fakes). There are also
+**6 instrumented tests** in 2 classes under `app/src/androidTest/`, including
+`DataStoreSessionManagerInstrumentedTest`, which uses a real file-backed DataStore (the JVM variant
+cannot replace an existing file on Windows). The auto-generated `ExampleUnitTest` still exists.
+`lintDebug` passes. There is no CI workflow yet; `.github/` only contains PR and issue templates.
 
 ## Web dashboard (`app/web`)
 
@@ -209,7 +218,7 @@ Verified on 2026-11-20: `npm run lint` and `npm run build` pass.
 
 Web is still **pre-Fase 2/3** and talks to Firestore directly. Android is partially migrated:
 `auth/` already uses the API and Google Sign-In (WP10), but `minutascreen.kt` still uses Firestore
-until WP11.
+until WP13.
 
 - Namespace and `applicationId` are `com.sago.minutas`, and the source tree follows it
   (`app/src/main/java/com/sago/minutas`). Source is split into feature packages (`auth/`, `core/`,
@@ -225,7 +234,7 @@ until WP11.
   plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed.
 - `uisago/screens/minutascreen.kt` is still legacy: all state, validation and Firestore calls sit
   in the composable, its strings are hardcoded and the camera bitmap stays in memory. It remains as
-  a temporary destination until WP11 migrates minutas to the API.
+  a temporary destination until WP13 migrates minutas to the API.
 - Photo capture there uses `ActivityResultContracts.TakePicturePreview()`; no `CAMERA` permission is
   declared because it delegates to the system camera app. Switching to CameraX requires adding it.
 - Real Firestore data after `migrar:apply` (2026-11-30): `usuarios` (7 docs: 5 legacy **without

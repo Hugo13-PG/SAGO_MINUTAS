@@ -3,8 +3,9 @@
 **Fecha:** 2026-11-30
 **Rama:** `sagochapu`
 **Base:** `32861ca`
-**Alcance:** base arquitectónica Android y autenticación con Google/API. WP11 (minutas vía API)
-queda para la siguiente entrega.
+**Alcance:** base arquitectónica Android, autenticación con Google/API y WP11 (red, sesión y DI).
+WP12 tiene el código completo pero le falta la prueba real de login; WP13 (minutas vía API) queda
+para la siguiente entrega.
 
 Esta carpeta contiene evidencia **local y reproducible**. No se capturó ningún Firebase ID token ni
 se inventaron capturas de Firebase, Render o Storage.
@@ -14,11 +15,13 @@ se inventaron capturas de Firebase, Render o Storage.
 | Evidencia | Archivo | Qué demuestra | Estado |
 |---|---|---|---|
 | Compilación | `tests.txt` | `assembleDebug` con `EXIT_CODE=0` | ✅ |
-| Tests unitarios | `tests.txt` | 7 clases, **20 tests**, 0 fallos/errores | ✅ |
+| Tests unitarios | `tests.txt` | 9 clases, **28 tests**, 0 fallos/errores | ✅ |
+| Tests instrumentados | `tests.txt` | 2 clases, **6 tests** en `Pixel_10` (API 37), 0 fallos | ✅ |
 | Lint | `tests.txt` | `lintDebug` con `EXIT_CODE=0` | ✅ |
 | Diff de whitespace | `tests.txt` | `git diff --check` con `EXIT_CODE=0` (solo avisos LF→CRLF de Git) | ✅ |
+| Pantalla de login (sin sesión) | `login-pantalla.png`, `login-pantalla.txt` | La app arranca con Hilt/DataStore tras WP11 y muestra el login; el `.txt` es el volcado real de `uiautomator` | ✅ |
 | Login real con Google | — | Credential Manager → Firebase Auth → `POST /auth/google` | ⏳ pendiente: probar en dispositivo/emulador; SHA-1 y Web client ID ya configurados |
-| Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP11 |
+| Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP13 |
 
 ## Correcciones posteriores a la revisión
 
@@ -43,6 +46,28 @@ se inventaron capturas de Firebase, Render o Storage.
   `LoginViewModel`, `SessionViewModel`, casos de uso y tests unitarios.
 - Todos los textos nuevos del login/sesión están en `res/values/strings.xml`.
 - No hay `FirebaseFirestore` en `auth/`, `core/`, `navigation/` ni en el `MainActivity`.
+
+### WP11 — red, sesión y DI (2026-12-01)
+
+- `core/network/HttpClientFactory` es la única fábrica de `OkHttpClient`: agrega el
+  `AuthInterceptor`, un `HttpLoggingInterceptor` con `BODY` solo en debug y `redactHeader`
+  para `Authorization`, y timeouts de 30 s en connect/read/write.
+- `NetworkModule` ya no construye el cliente a mano; delega en la fábrica con
+  `BuildConfig.DEBUG`.
+- `core/session/SessionDataStore.kt` expone la única instancia de DataStore
+  (`sago_session`) y `AppModule.provideSessionDataStore` la entrega a
+  `DataStoreSessionManager`, que ahora recibe `DataStore<Preferences>` en vez de `Context`.
+- Tests nuevos:
+  - `HttpClientFactoryTest` (JVM): timeouts de 30 s, `BODY` en debug, `NONE` en release y el
+    `AuthInterceptor` antes del logging.
+  - `DataStoreSessionManagerTest` (JVM): `save`, `updateToken`, `updateProfile` y `clear` sobre un
+    `DataStore` en memoria.
+  - `DataStoreSessionManagerInstrumentedTest` (emulador): los mismos casos con DataStore real
+    respaldado por archivo. Se separó del test JVM porque DataStore 1.3 usa `File.renameTo` y en
+    JVM/Windows no puede reemplazar el archivo existente (`FileMoves.android.kt:33`).
+- La app se reinstaló y abrió en `Pixel_10`: `mCurrentFocus` apunta a
+  `com.sago.minutas/.MainActivity`, sin `FATAL EXCEPTION` en logcat, y `uiautomator` confirma los
+  textos del login (`login-pantalla.txt`). No se inició sesión.
 
 ## 3. Cómo reproducir
 
@@ -99,8 +124,8 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 
 - Probar el login en un dispositivo/emulador con el SHA-1 de depuración registrado en Firebase y
   el Web client ID pasado por `-PgoogleWebClientId`. No se capturaron tokens.
-- WP11: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
-  total de strings de `minutascreen.kt`.
+- WP13: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
+  total de strings de `minutascreen.kt`. WP11 ya cubrió red, sesión y DI.
 - Test de UI Compose del formulario y QA en dispositivo.
 - Fase 2 ya está cerrada (`v0.3.0-fase2`); solo quedan pendientes las capturas de consola de Render
   y Firebase, que no se inventaron. Ver `docs/evidencias/fase-2/README.md`.
@@ -108,6 +133,9 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 ## 6. Seguridad
 
 - No se guardaron ID tokens, service accounts, claves ni `.env`.
+- El logging HTTP de debug redacta el header `Authorization`, pero el nivel `BODY` imprime también
+  el cuerpo de `POST /auth/google`, que contiene el `idToken` de Google. Cualquier evidencia runtime
+  se filtra y nunca se commitea logcat crudo.
 - El Web client ID de Google es un identificador público y se versiona en `gradle.properties`
   (`googleWebClientId`); se puede sobrescribir con `-PgoogleWebClientId=...`. No es un secreto.
 - No se capturearon pantallas autenticadas de Firebase, Render ni Storage.

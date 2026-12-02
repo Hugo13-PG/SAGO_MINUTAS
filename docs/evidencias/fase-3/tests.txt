@@ -389,3 +389,54 @@ EXIT_CODE=0
 Archivos de resultados: 7
 Tests: 20; fallos: 0; errores: 0
 Manifest fusionado: package="com.sago.minutas"
+
+--- Verificacion WP11 (2026-12-01) ---
+Rama: CopiaHugo
+HEAD base antes del commit WP11: 6e7bb
+Emulador: Pixel_10 (emulator-5554), API 37
+
+--- .\gradlew.bat testDebugUnitTest ---
+BUILD SUCCESSFUL in 8s
+Resultados XML (app/build/test-results/testDebugUnitTest):
+- auth.data.AuthRepositoryImplTest: 3 tests
+- auth.domain.LoginUseCaseTest: 4 tests
+- auth.domain.RestaurarSesionUseCaseTest: 3 tests
+- auth.ui.LoginViewModelTest: 3 tests
+- core.network.AuthInterceptorTest: 2 tests
+- core.network.HttpClientFactoryTest: 3 tests
+- core.network.SafeApiCallTest: 4 tests
+- core.session.DataStoreSessionManagerTest: 5 tests
+- ExampleUnitTest: 1 test
+Total: 28 tests; fallos: 0; errores: 0
+
+--- .\gradlew.bat connectedDebugAndroidTest ---
+Starting 6 tests on Pixel_10(AVD) - 17
+Finished 6 tests on Pixel_10(AVD) - 17
+BUILD SUCCESSFUL in 2m 36s
+Clases:
+- com.sago.minutas.ExampleInstrumentedTest: 1 test
+- com.sago.minutas.core.session.DataStoreSessionManagerInstrumentedTest: 5 tests
+Total: 6 tests; fallos: 0
+
+--- .\gradlew.bat lintDebug assembleDebug ---
+BUILD SUCCESSFUL in 54s
+Lint HTML: app/build/reports/lint-results-debug.html
+
+--- git diff --check ---
+EXIT_CODE=0
+
+--- Comprobaciones estaticas ---
+FirebaseFirestore en app/src/main: solo uisago/screens/minutascreen.kt (legado de WP13)
+HttpLoggingInterceptor/connectTimeout/readTimeout/writeTimeout: solo core/network/HttpClientFactory.kt
+SharedPreferences en app/src/main: solo uisago/screens/minutascreen.kt:35-36 (SAGO_PREFS legado)
+sagoSessionDataStore: SessionDataStore.kt:12 y AppModule.kt (proveedor)
+
+--- Arranque en el emulador tras WP11 ---
+adb install -r app/build/outputs/apk/debug/app-debug.apk -> Success
+mCurrentFocus=Window{... u0 com.sago.minutas/com.sago.minutas.MainActivity}
+logcat (FATAL EXCEPTION/AndroidRuntime/DataStore/Hilt): sin errores
+uiautomator dump (login-pantalla.txt): "Iniciar sesión", "Continuar con Google"
+
+Nota: no se inicio sesion Google; el Checkpoint 2 sigue pendiente de la prueba real.
+No se guardo ningun token ni logcat crudo.
+

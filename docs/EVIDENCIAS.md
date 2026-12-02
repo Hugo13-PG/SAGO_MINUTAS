@@ -91,10 +91,11 @@ las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de
 (104/104). Lo que exige credenciales (Render, reglas de Firestore/Storage, subida real de foto,
 `migrar:apply`) queda marcado como pendiente y sin capturas inventadas.
 
-## 7. Fase 3 — WP10
+## 7. Fase 3 — WP10 y WP11
 
-Las evidencias locales de la base arquitectónica Android y el login con Google/API viven en
-[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, 20 tests
-unitarios, lint y `git diff --check`. El login real con Google queda pendiente de probar en
-dispositivo/emulador; el SHA-1 de debug y el Web client ID ya están configurados, y no se capturaron
-tokens ni pantallas autenticadas.
+Las evidencias locales de la base arquitectónica Android, el login con Google/API y WP11 viven en
+[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, **28 tests
+unitarios + 6 instrumentados**, lint, `git diff --check` y la pantalla de login confirmada con
+`uiautomator`. El login real con Google queda pendiente de probar en dispositivo/emulador; el SHA-1
+de debug y el Web client ID ya están configurados, y no se capturaron tokens ni pantallas
+autenticadas.

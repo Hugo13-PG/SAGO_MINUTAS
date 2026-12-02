@@ -1,5 +1,8 @@
 package com.sago.minutas.core.di
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.sago.minutas.auth.data.AuthRepositoryImpl
 import com.sago.minutas.auth.data.CredentialManagerGoogleSignInDataSource
 import com.sago.minutas.auth.data.FirebaseAuthDataSourceImpl
@@ -10,11 +13,13 @@ import com.sago.minutas.auth.data.TokenRefresher
 import com.sago.minutas.auth.domain.AuthRepository
 import com.sago.minutas.core.session.DataStoreSessionManager
 import com.sago.minutas.core.session.SessionManager
+import com.sago.minutas.core.session.sagoSessionDataStore
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -49,5 +54,11 @@ abstract class AppModule {
         @Provides
         @Singleton
         fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+        @Provides
+        @Singleton
+        fun provideSessionDataStore(
+            @ApplicationContext context: Context,
+        ): DataStore<Preferences> = context.sagoSessionDataStore
     }
 }
