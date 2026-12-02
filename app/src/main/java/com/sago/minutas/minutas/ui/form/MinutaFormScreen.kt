@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
+import com.sago.minutas.clientes.ui.ClienteDropdown
+import com.sago.minutas.clientes.ui.ClienteListViewModel
 import com.sago.minutas.core.ui.theme.SagoInk
 
 @Composable
@@ -32,10 +34,11 @@ fun MinutaFormScreen(
     onMinutaCreada: (com.sago.minutas.minutas.domain.Minuta) -> Unit,
     onVolver: () -> Unit,
     viewModel: MinutaFormViewModel = hiltViewModel(),
+    clienteViewModel: ClienteListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var cliente by remember { mutableStateOf("") }
+    var clienteId by remember { mutableStateOf("") }
     var vendedor by remember { mutableStateOf("") }
     var fecha by remember { mutableStateOf("") }
     var hora by remember { mutableStateOf("") }
@@ -59,11 +62,10 @@ fun MinutaFormScreen(
             color = SagoInk,
         )
 
-        TextField(
-            value = cliente,
-            onValueChange = { cliente = it },
-            label = { Text(text = stringResource(R.string.minuta_campo_cliente)) },
-            modifier = Modifier.fillMaxWidth(),
+        ClienteDropdown(
+            onClienteSeleccionado = { clienteId = it },
+            clienteSeleccionado = if (clienteId.isNotEmpty()) clienteId else null,
+            viewModel = clienteViewModel,
         )
 
         TextField(
@@ -162,7 +164,7 @@ fun MinutaFormScreen(
         Button(
             onClick = {
                 viewModel.crearMinuta(
-                    cliente = cliente,
+                    cliente = clienteId,
                     vendedor = vendedor,
                     fecha = fecha,
                     hora = hora,
@@ -173,7 +175,7 @@ fun MinutaFormScreen(
                     recolectarRenovado = recolectarRenovado,
                 )
             },
-            enabled = !state.isLoading && cliente.isNotBlank() && vendedor.isNotBlank() && fecha.isNotBlank() && hora.isNotBlank(),
+            enabled = !state.isLoading && clienteId.isNotBlank() && vendedor.isNotBlank() && fecha.isNotBlank() && hora.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(text = stringResource(R.string.minuta_boton_crear))

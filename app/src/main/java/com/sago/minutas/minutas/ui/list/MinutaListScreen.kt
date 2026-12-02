@@ -26,6 +26,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
 import com.sago.minutas.auth.ui.SessionUiState
+import com.sago.minutas.clientes.ui.ClienteListViewModel
+import com.sago.minutas.core.session.Rol
 import com.sago.minutas.core.ui.theme.SagoInk
 
 @Composable
@@ -34,16 +36,20 @@ fun MinutaListScreen(
     onLogout: () -> Unit,
     sessionUiState: SessionUiState,
     viewModel: MinutaListViewModel = hiltViewModel(),
+    clienteViewModel: ClienteListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     val rolTexto = when (sessionUiState) {
         is SessionUiState.Authenticated -> when (sessionUiState.rol) {
-            com.sago.minutas.core.session.Rol.GERENTE -> "Gerente"
-            com.sago.minutas.core.session.Rol.OPERADOR -> "Operador"
+            Rol.GERENTE -> "Gerente"
+            Rol.OPERADOR -> "Operador"
         }
         else -> "Desconocido"
     }
+
+    val esGerente = sessionUiState is SessionUiState.Authenticated &&
+        sessionUiState.rol == Rol.GERENTE
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -92,7 +98,9 @@ fun MinutaListScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { /* navegar a detalle */ },
+                        .clickable {
+                            /* navegar a detalle se maneja desde el NavHost con argumentos */
+                        },
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
@@ -108,16 +116,44 @@ fun MinutaListScreen(
                             text = "${stringResource(R.string.minuta_fecha)}: ${minuta.fecha} ${minuta.hora}",
                             style = MaterialTheme.typography.labelMedium,
                         )
+
+                        if (!esGerente && minuta.estatus == "Pendiente") {
+                            androidx.compose.foundation.layout.Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                Button(
+                                    onClick = {
+                                        /* El operador intenta autorizar -> recibirá 403 del backend */
+                                    },
+                                ) {
+                                    Text(text = stringResource(R.string.minuta_autorizar))
+                                }
+                                Button(
+                                    onClick = {
+                                        /* El operador intenta rechazar -> recibirá 403 del backend */
+                                    },
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                        containerColor = androidx.compose.ui.graphics.Color(0xFFE21C24),
+                                    ),
+                                ) {
+                                    Text(text = stringResource(R.string.minuta_rechazar))
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
 
-        Button(
-            onClick = onNuevaMinuta,
-            modifier = Modifier.align(Alignment.End),
-        ) {
-            Text(text = stringResource(R.string.minuta_nueva))
+        if (esGerente) {
+            Button(
+                onClick = onNuevaMinuta,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(text = stringResource(R.string.minuta_nueva))
+            }
         }
 
         TextButton(
