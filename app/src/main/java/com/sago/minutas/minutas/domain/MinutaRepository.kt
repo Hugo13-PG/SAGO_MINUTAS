@@ -1,6 +1,7 @@
 package com.sago.minutas.minutas.domain
 
 import com.sago.minutas.core.network.ApiResult
+import okhttp3.MultipartBody
 
 interface MinutaRepository {
 
@@ -18,5 +19,5 @@ interface MinutaRepository {
 
     suspend fun cambiarEstatus(id: String, estatus: String): ApiResult<Minuta>
 
-    suspend fun subirFoto(id: String): ApiResult<Minuta>
+    suspend fun subirFoto(id: String, foto: MultipartBody.Part): ApiResult<Minuta>
 }

@@ -10,6 +10,7 @@ import com.sago.minutas.core.network.ApiResult
 import com.sago.minutas.core.network.map
 import com.sago.minutas.core.network.safeApiCall
 import com.sago.minutas.core.session.SessionManager
+import okhttp3.MultipartBody
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
@@ -60,8 +61,8 @@ class MinutaRepositoryImpl @Inject constructor(
         response.minuta.toDomain()
     }
 
-    override suspend fun subirFoto(id: String): ApiResult<Minuta> = safeApiCall {
-        minutaApi.subirFoto(id = id)
+    override suspend fun subirFoto(id: String, foto: MultipartBody.Part): ApiResult<Minuta> = safeApiCall {
+        minutaApi.subirFoto(id = id, foto = foto)
     }.map { response ->
         response.minuta.toDomain()
     }

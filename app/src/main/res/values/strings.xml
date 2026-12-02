@@ -60,4 +60,10 @@
     <string name="minuta_bandeja_gerente_titulo">Bandeja de autorización</string>
     <string name="minuta_bandeja_vacia">No hay minutas pendientes</string>
     <string name="minuta_no_encontrada">Minuta no encontrada</string>
+
+    <!-- Foto de minuta -->
+    <string name="minuta_subir_foto">Subir foto</string>
+    <string name="minuta_capturar_foto">Capturar foto</string>
+    <string name="minuta_foto">Foto de la minuta</string>
+    <string name="error_al_subir_foto">No se pudo subir la foto (%s)</string>
 </resources>
