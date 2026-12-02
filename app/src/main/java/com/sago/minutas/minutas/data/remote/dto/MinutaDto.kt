@@ -1,5 +1,6 @@
 package com.sago.minutas.minutas.data.remote.dto
 
+import com.sago.minutas.minutas.domain.Minuta
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -21,4 +22,24 @@ data class MinutaDto(
     val ubicacion: UbicacionDto?,
     val createdAt: String?,
     val updatedAt: String?,
+)
+
+fun MinutaDto.toDomain(): Minuta = Minuta(
+    id = id,
+    cliente = cliente,
+    vendedor = vendedor,
+    clienteId = clienteId,
+    clienteNombre = clienteNombre,
+    vendedorId = vendedorId,
+    vendedorNombre = vendedorNombre,
+    fecha = fecha,
+    fechaISO = fechaISO,
+    hora = hora,
+    detalles = detalles,
+    actividades = actividades.toDomain(),
+    estatus = estatus,
+    fotoUrl = fotoUrl,
+    ubicacion = ubicacion?.toDomain(),
+    createdAt = createdAt,
+    updatedAt = updatedAt,
 )

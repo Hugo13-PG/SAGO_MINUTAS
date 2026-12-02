@@ -1,5 +1,7 @@
 package com.sago.minutas.minutas.data.remote.dto
 
+import com.sago.minutas.minutas.domain.Actividades
+import com.sago.minutas.minutas.domain.NuevaMinuta
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,4 +17,25 @@ data class NuevaMinutaDto(
     val latitud: Double? = null,
     val longitud: Double? = null,
     val ubicacionTexto: String? = null,
+)
+
+fun NuevaMinuta.toDto(vendedorId: String? = null): NuevaMinutaDto = NuevaMinutaDto(
+    cliente = cliente,
+    vendedor = vendedor,
+    clienteId = clienteId,
+    vendedorId = vendedorId,
+    fecha = fecha,
+    hora = hora,
+    detalles = detalles,
+    actividades = actividades.toDto(),
+    latitud = latitud,
+    longitud = longitud,
+    ubicacionTexto = ubicacionTexto,
+)
+
+private fun Actividades.toDto(): ActividadesDto = ActividadesDto(
+    talachear = talachear,
+    semaforear = semaforear,
+    recolectarDesecho = recolectarDesecho,
+    recolectarRenovado = recolectarRenovado,
 )
