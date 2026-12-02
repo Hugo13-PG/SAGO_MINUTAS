@@ -1,10 +1,11 @@
-# Evidencias — Fase 3 (WP10, WP11 y login real)
+# Evidencias — Fase 3 (WP10, WP11, WP12 y auth en runtime)
 
 **Fecha:** 2026-12-01
 **Rama:** `CopiaHugo`
 **Base:** `ee732` (WP11)
-**Alcance:** base arquitectónica Android, autenticación con Google/API, WP11 (red, sesión y DI) y la
-prueba real de login con Google. WP13 (minutas vía API) queda para la siguiente entrega.
+**Alcance:** base arquitectónica Android, autenticación con Google/API, WP11 (red, sesión y DI) y
+la verificación real en emulador de login, logout y camino `401`. WP13 (minutas vía API y
+navegación por rol) queda para la siguiente entrega.
 
 Esta carpeta contiene evidencia **local y reproducible**. No se capturó ningún Firebase ID token ni
 se inventaron capturas de Firebase, Render o Storage.
@@ -21,7 +22,9 @@ se inventaron capturas de Firebase, Render o Storage.
 | Pantalla de login (sin sesión) | `login-pantalla.png`, `login-pantalla.txt` | La app arranca con Hilt/DataStore tras WP11 y muestra el login; el `.txt` es el volcado real de `uiautomator` | ✅ |
 | Login real con Google | `login-real-google.txt` | `POST /auth/google` → `200` con `rol: "gerente"`; sesión persistida (1328 bytes) y `GET /auth/me` → `200` con `Authorization: ██` tras reiniciar el proceso | ✅ |
 | Sesión restaurada en arranque en frío | `sesion-restaurada.png` | Tras `am force-stop`, la app entra directo a la pantalla de minuta sin pasar por el login | ✅ |
-| Logout explícito y camino `401` en runtime | — | Limpieza de DataStore y vuelta a login | ⏳ pendiente |
+| Logout explícito | `logout.txt` | DataStore 1328 → 0 bytes, vuelta a login y, tras `force-stop` + reabrir, **no** auto-entra (sin llamada a `/auth/me`); sin crash. Incluye el volcado de `uiautomator` con los textos del login; la captura de pantalla se descartó por salir corrupta y no se commitea | ✅ |
+| `401` en runtime | `401.txt`, `401-pantalla.png` | `GET /auth/me` → `401` con el token invalidado; `refresh()` devuelve `null`, la sesión se borra (1328 → 0 bytes) y la app vuelve a login en una sola petición, sin crash | ✅ |
+| Navegación por rol | — | El rol ya está en la sesión, pero `SagoNavHost` aún manda a todos a `Route.MINUTA` | ⏳ pendiente: WP13 |
 | Test de UI Compose del formulario | — | Validación y estados del formulario de minutas | ⏳ pendiente: WP13 |
 
 El detalle de la corrida real (líneas de logcat ya filtradas, rol devuelto por la API y árbol de
@@ -74,6 +77,37 @@ interceptor.
 - La app se reinstaló y abrió en `Pixel_10`: `mCurrentFocus` apunta a
   `com.sago.minutas/.MainActivity`, sin `FATAL EXCEPTION` en logcat, y `uiautomator` confirma los
   textos del login (`login-pantalla.txt`). No se inició sesión.
+
+### WP12 — verificación en runtime del ciclo de sesión (2026-12-01)
+
+Todo se ejecutó en el emulador `Pixel_10` (API 37) contra
+`https://sago-api.onrender.com/api/v1/` con la cuenta `hugoponcegonzalez50@gmail.com`
+(`rol: gerente`). No se capturaron tokens.
+
+- **Login real:** `POST /auth/google` → `200` y sesión persistida (1328 bytes). Detalle en
+  `login-real-google.txt`.
+- **Restauración:** tras `am force-stop`, `GET /auth/me` → `200` con `Authorization` redactado y la
+  app entra directo a la pantalla de minuta (`sesion-restaurada.png`).
+- **Logout** (`logout.txt`): al pulsar “Cerrar sesión”, DataStore pasa de 1328 a 0 bytes y la UI
+  vuelve a `Iniciar sesión`. Tras reiniciar, la app **no** auto-entra porque
+  `RestaurarSesionUseCase` no llama a `/auth/me` sin sesión guardada. Firebase Auth queda en su
+  esqueleto (65 bytes) y no hay `FATAL EXCEPTION`. No hay captura de pantalla del logout: la que se
+  tomó salió corrupta y se descartó; el estado queda probado por el volcado de `uiautomator`.
+- **`401`** (`401.txt`): se invalidó la firma del ID token dentro del DataStore (mismos bytes, firma
+  sustituida por `A`) y se borró el usuario persistido de Firebase Auth, para que
+  `FirebaseTokenRefresher.refresh()` devolviera `null`. Al arrancar, `GET /auth/me` → `401`; la app
+  borró la sesión (1328 → 0 bytes) y volvió a login **en una sola petición**, sin reintentos ni
+  crash. El arranque posterior no hizo ninguna llamada de red.
+
+Cómo se forzó el `401` sin tocar código ni backend (resumen reproducible):
+
+```powershell
+adb shell am force-stop com.sago.minutas
+# 1) invalidar la firma del ID token en DataStore (mismo tamaño, firma -> "A" * 342)
+# 2) borrar el usuario persistido de Firebase Auth:
+adb shell run-as com.sago.minutas rm -f shared_prefs/com.google.firebase.auth.api.Store.<id>.xml
+adb shell am start -n com.sago.minutas/.MainActivity
+```
 
 ## 3. Cómo reproducir
 
@@ -131,7 +165,8 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 - ~~Probar el login en un dispositivo/emulador con el SHA-1 de depuración registrado en Firebase y
   el Web client ID pasado por `-PgoogleWebClientId`.~~ Verificado el 2026-12-01 en `Pixel_10`
   (API 37) con `hugoponcegonzalez50@gmail.com`: ver `login-real-google.txt`. No se capturaron tokens.
-- Logout explícito (limpieza de DataStore) y camino `401` en runtime.
+- ~~Logout explícito (limpieza de DataStore) y camino `401` en runtime.~~ Verificados el 2026-12-01
+  en `Pixel_10`: ver `logout.txt` y `401.txt`.
 - WP13: `MinutaApi`, repositorio, ViewModels de lista/formulario, navegación por rol y extracción
   total de strings de `minutascreen.kt`. WP11 ya cubrió red, sesión y DI.
 - Test de UI Compose del formulario y QA en dispositivo.

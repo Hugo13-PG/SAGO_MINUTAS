@@ -23,7 +23,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`) and WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups; WP12 code exists and the real Google login was verified on `Pixel_10` on 2026-12-01 (`POST /auth/google` `200`, `GET /auth/me` `200` with redacted `Authorization`, session restored after `force-stop`); logout/`401` runtime QA and WP13–WP14 are pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`), WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests) and WP12 verified in runtime on `Pixel_10` (2026-12-01): real Google login (`POST /auth/google` `200`), session restored after `force-stop` (`GET /auth/me` `200`), explicit logout (DataStore 1328 → 0 B, back to login, no auto-enter) and the `401` path (`GET /auth/me` `401` → session cleared → login, no crash, no retry loop); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups. WP12's "navigate by role" and WP13–WP14 are pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -107,7 +107,13 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   persisted in DataStore (1328 bytes) and, after `am force-stop`, `GET /auth/me` → `200` with
   `Authorization: ██` and the app opened directly on the minuta screen. Evidence in
   `docs/evidencias/fase-3/login-real-google.txt` and `sesion-restaurada.png`. Explicit logout and
-  the runtime `401` path are still unverified.
+  the runtime `401` path were verified later that day on the same AVD: "Cerrar sesión" takes
+  DataStore from 1328 to 0 bytes and returns to login, and after `force-stop` the app does not
+  auto-enter (no `/auth/me` call); for `401`, the ID token signature was invalidated in DataStore
+  and the Firebase Auth user store deleted, so `GET /auth/me` → `401`, `refresh()` returned `null`,
+  the session was cleared and the app returned to login in a single request with no crash. Evidence
+  in `docs/evidencias/fase-3/logout.txt` and `401.txt` (plus `401-pantalla.png`; there is no logout
+  screenshot because it came out corrupted and was discarded).
 - `namespace` and `applicationId` are both `com.sago.minutas` since 2026-12-01. Firebase project
   `sago-minutas` now has a second Android app (`1:672807690917:android:d3ca2ef77f4cd0f38c234c`,
   display name `SAGO Minutas`) with the debug SHA-1 `371bd227…` and SHA-256 `ac25cfe0…`; the old

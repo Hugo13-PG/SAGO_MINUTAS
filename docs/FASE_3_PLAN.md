@@ -760,6 +760,21 @@ desde `perfil`/menú y desde la pantalla de inicio.
 `/auth/me` debe devolver el mismo `rol` que Firestore (`operador` o `gerente`). Captura de pantalla
 para `docs/evidencias/fase-3/`.
 
+**Estado de entrega (2026-12-01):** el código de WP12 está completo y verificado en runtime en el
+emulador `Pixel_10` (API 37):
+
+| Elemento | Estado | Evidencia |
+|---|---|---|
+| Login real con Google (`POST /auth/google` `200`, `rol: gerente`) | ✅ | `evidencias/fase-3/login-real-google.txt` |
+| Sesión restaurada tras cerrar y reabrir (`GET /auth/me` `200`) | ✅ | `evidencias/fase-3/sesion-restaurada.png` |
+| Logout explícito (DataStore 1328 → 0 B, vuelta a login, no auto-entra) | ✅ | `evidencias/fase-3/logout.txt` |
+| `401` del backend (sesión borrada, vuelta a login sin crash) | ✅ | `evidencias/fase-3/401.txt` + `401-pantalla.png` |
+| Navegación por rol tras el login | ⏳ pasa a WP13 | `navigation/SagoNavHost.kt` manda a todos a `Route.MINUTA` |
+
+El objetivo "navegar según el rol" no se implementa aquí: llega con las pantallas de WP13
+(historial del operador y bandeja `Pendiente` del gerente), que son las primeras que necesitan el
+rol de la sesión.
+
 ---
 
 ### WP13 — `minutas` + `clientes`
@@ -954,13 +969,18 @@ en el back stack.
 - [x] `Authorization` presente en las llamadas (verificar con `HttpLoggingInterceptor` en debug).
       Verificado en runtime: `GET /auth/me` → `200` con `Authorization: ██` (redactado) tras
       reiniciar el proceso. Evidencia en `evidencias/fase-3/login-real-google.txt`.
-- [ ] Logout limpia DataStore y vuelve a login.
-      *(No verificado de forma deliberada. Entre los dos inicios de sesión del 2026-12-01 el archivo
-      de DataStore se midió en 0 bytes, pero no se determinó si fue un logout manual o la muerte del
-      proceso; ver observaciones de `login-real-google.txt`.)*
-- [ ] Un `401` del backend devuelve a login sin crash.
-      *(Cubierto por tests unitarios de `AuthRepositoryImpl`/`safeApiCall`, pero sin prueba en
-      runtime.)*
+- [x] Logout limpia DataStore y vuelve a login.
+      Verificado en runtime el 2026-12-01: al pulsar "Cerrar sesión" el archivo de DataStore pasa de
+      1328 a 0 bytes, la UI vuelve a `Iniciar sesión` y, tras `force-stop` + reabrir, la app **no**
+      auto-entra (no hay llamada a `GET /auth/me`). Firebase Auth y Credential Manager quedan
+      limpiados. Sin crash. Evidencia en `evidencias/fase-3/logout.txt` (la captura de pantalla se
+      descartó por salir corrupta y no se commitea).
+- [x] Un `401` del backend devuelve a login sin crash.
+      Verificado en runtime el 2026-12-01: con la firma del ID token invalidada y el usuario de
+      Firebase Auth borrado (para que `refresh()` devuelva `null`), `GET /auth/me` → `401`, la app
+      borra DataStore (1328 → 0 bytes) y vuelve a login en una sola petición, sin reintentos ni
+      crash. Arranque posterior limpio. Evidencia en `evidencias/fase-3/401.txt` +
+      `401-pantalla.png`.
 
 ### Checkpoint 3 — fin de WP13
 
