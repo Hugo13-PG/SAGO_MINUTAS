@@ -656,7 +656,8 @@ object AppModule {
 **Verificación WP11:** un test unitario de `safeApiCall` (con `MockWebServer` o un `HttpException`
 fabricado) y otro de `SessionManager` con un `DataStore` temporal. Sin red real.
 
-**Estado de entrega (2026-12-01):** implementado y verificado.
+**Estado de entrega (2026-12-01):** implementado y verificado. **WP11 cerrado** el 2026-12-01:
+código y tests en `ee732`, evidencia del login real en `2e0ee`, ambos en `origin/CopiaHugo`.
 
 - `core/network/HttpClientFactory` centraliza OkHttp: `HttpLoggingInterceptor` con `BODY` solo en
   debug (y `redactHeader("Authorization")`), y timeouts de 30 s en connect, read y write.
