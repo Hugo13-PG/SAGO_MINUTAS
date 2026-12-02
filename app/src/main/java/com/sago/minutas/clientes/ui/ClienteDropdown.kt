@@ -10,7 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,13 +23,13 @@ import com.sago.minutas.clientes.domain.Cliente
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClienteDropdown(
-    onClienteSeleccionado: (String) -> Unit,
+    onClienteSeleccionado: (clienteId: String, clienteNombre: String) -> Unit,
     clienteSeleccionado: String? = null,
     viewModel: ClienteListViewModel,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var expanded by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf(clienteSeleccionado ?: "") }
+    var selected by remember(clienteSeleccionado) { mutableStateOf(clienteSeleccionado ?: "") }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -39,7 +38,7 @@ fun ClienteDropdown(
     ) {
         OutlinedTextField(
             value = if (selected.isNotEmpty()) {
-                state.items.firstOrNull { it.id == selected }?.nombre ?: selected
+                state.items.firstOrNull { it.id == selected }?.nombre ?: stringResource(R.string.cliente_seleccionar)
             } else {
                 stringResource(R.string.cliente_seleccionar)
             },
@@ -64,7 +63,7 @@ fun ClienteDropdown(
                     onClick = {
                         selected = cliente.id
                         expanded = false
-                        onClienteSeleccionado(cliente.id)
+                        onClienteSeleccionado(cliente.id, cliente.nombre)
                     },
                 )
             }

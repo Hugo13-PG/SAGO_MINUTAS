@@ -59,4 +59,5 @@
     <!-- Bandeja gerente -->
     <string name="minuta_bandeja_gerente_titulo">Bandeja de autorización</string>
     <string name="minuta_bandeja_vacia">No hay minutas pendientes</string>
+    <string name="minuta_no_encontrada">Minuta no encontrada</string>
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +30,11 @@ fun MinutaDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    viewModel.cargarMinuta(minutaId)
+    LaunchedEffect(minutaId) {
+        if (minutaId.isNotBlank()) {
+            viewModel.cargarMinuta(minutaId)
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -113,7 +118,7 @@ fun MinutaDetailScreen(
 
         if (!state.isLoading && state.minuta == null && state.error == null) {
             Text(
-                text = stringResource(R.string.minuta_lista_vacia),
+                text = stringResource(R.string.minuta_no_encontrada),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

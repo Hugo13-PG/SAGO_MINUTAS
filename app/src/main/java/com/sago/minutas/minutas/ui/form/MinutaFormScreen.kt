@@ -39,6 +39,7 @@ fun MinutaFormScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     var clienteId by remember { mutableStateOf("") }
+    var clienteNombre by remember { mutableStateOf("") }
     var vendedor by remember { mutableStateOf("") }
     var fecha by remember { mutableStateOf("") }
     var hora by remember { mutableStateOf("") }
@@ -63,7 +64,10 @@ fun MinutaFormScreen(
         )
 
         ClienteDropdown(
-            onClienteSeleccionado = { clienteId = it },
+            onClienteSeleccionado = { id, nombre ->
+                clienteId = id
+                clienteNombre = nombre
+            },
             clienteSeleccionado = if (clienteId.isNotEmpty()) clienteId else null,
             viewModel = clienteViewModel,
         )
@@ -164,7 +168,8 @@ fun MinutaFormScreen(
         Button(
             onClick = {
                 viewModel.crearMinuta(
-                    cliente = clienteId,
+                    cliente = clienteNombre,
+                    clienteId = clienteId.takeIf { it.isNotBlank() },
                     vendedor = vendedor,
                     fecha = fecha,
                     hora = hora,

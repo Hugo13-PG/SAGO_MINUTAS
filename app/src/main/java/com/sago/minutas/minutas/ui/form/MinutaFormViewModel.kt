@@ -22,6 +22,7 @@ class MinutaFormViewModel @Inject constructor(
 
     fun crearMinuta(
         cliente: String,
+        clienteId: String? = null,
         vendedor: String,
         fecha: String,
         hora: String,
@@ -39,6 +40,7 @@ class MinutaFormViewModel @Inject constructor(
                 NuevaMinuta(
                     cliente = cliente,
                     vendedor = vendedor,
+                    clienteId = clienteId,
                     fecha = fecha,
                     hora = hora,
                     detalles = detalles,

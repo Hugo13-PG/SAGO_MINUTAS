@@ -26,7 +26,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
 import com.sago.minutas.auth.ui.SessionUiState
-import com.sago.minutas.clientes.ui.ClienteListViewModel
 import com.sago.minutas.core.session.Rol
 import com.sago.minutas.core.ui.theme.SagoInk
 
@@ -36,7 +35,6 @@ fun MinutaListScreen(
     onLogout: () -> Unit,
     sessionUiState: SessionUiState,
     viewModel: MinutaListViewModel = hiltViewModel(),
-    clienteViewModel: ClienteListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -116,32 +114,6 @@ fun MinutaListScreen(
                             text = "${stringResource(R.string.minuta_fecha)}: ${minuta.fecha} ${minuta.hora}",
                             style = MaterialTheme.typography.labelMedium,
                         )
-
-                        if (!esGerente && minuta.estatus == "Pendiente") {
-                            androidx.compose.foundation.layout.Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            ) {
-                                Button(
-                                    onClick = {
-                                        /* El operador intenta autorizar -> recibirá 403 del backend */
-                                    },
-                                ) {
-                                    Text(text = stringResource(R.string.minuta_autorizar))
-                                }
-                                Button(
-                                    onClick = {
-                                        /* El operador intenta rechazar -> recibirá 403 del backend */
-                                    },
-                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                                        containerColor = androidx.compose.ui.graphics.Color(0xFFE21C24),
-                                    ),
-                                ) {
-                                    Text(text = stringResource(R.string.minuta_rechazar))
-                                }
-                            }
-                        }
                     }
                 }
             }

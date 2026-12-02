@@ -87,7 +87,6 @@ fun SagoNavHost(
                 },
                 sessionUiState = sessionState,
                 viewModel = hiltViewModel(),
-                clienteViewModel = hiltViewModel(),
             )
         }
 
@@ -110,15 +109,31 @@ fun SagoNavHost(
 
         composable(Route.MINUTA_DETALLE) { backStackEntry ->
             val minutaId = backStackEntry.arguments?.getString("minutaId") ?: ""
-            MinutaDetailScreen(
-                minutaId = minutaId,
-                onVolver = {
-                    navController.navigate(Route.MINUTA_LISTA) {
-                        popUpTo(Route.MINUTA_DETALLE) { inclusive = true }
-                    }
-                },
-                viewModel = hiltViewModel(),
-            )
+            if (minutaId.isBlank()) {
+                MinutaListScreen(
+                    onNuevaMinuta = {
+                        navController.navigate(Route.MINUTA_FORMULARIO)
+                    },
+                    onLogout = {
+                        sessionViewModel.onLogout()
+                        navController.navigate(Route.LOGIN) {
+                            popUpTo(Route.MINUTA_LISTA) { inclusive = true }
+                        }
+                    },
+                    sessionUiState = sessionState,
+                    viewModel = hiltViewModel(),
+                )
+            } else {
+                MinutaDetailScreen(
+                    minutaId = minutaId,
+                    onVolver = {
+                        navController.navigate(Route.MINUTA_LISTA) {
+                            popUpTo(Route.MINUTA_DETALLE) { inclusive = true }
+                        }
+                    },
+                    viewModel = hiltViewModel(),
+                )
+            }
         }
 
         composable(Route.MINUTA_BANDEJA_GERENTE) {

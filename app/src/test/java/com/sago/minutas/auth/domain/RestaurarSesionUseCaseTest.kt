@@ -8,10 +8,9 @@ import com.sago.minutas.testing.FakeSessionManager
 import com.sago.minutas.testing.testUsuario
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RestaurarSesionUseCaseTest {
@@ -24,29 +23,30 @@ class RestaurarSesionUseCaseTest {
     )
 
     @Test
-    fun `sesion valida se restaura`() = runTest {
+    fun `sesion valida se restaura y devuelve el usuario con su rol`() = runTest {
         val sessionManager = FakeSessionManager(session)
         val repository = FakeAuthRepository(meResult = ApiResult.Success(testUsuario()))
 
         val result = RestaurarSesionUseCase(sessionManager, repository)()
 
-        assertTrue(result)
+        assertNotNull(result)
+        assertEquals(Rol.OPERADOR, result?.rol)
         assertNotNull(sessionManager.session.firstOrNull())
     }
 
     @Test
-    fun `error de red conserva la sesion`() = runTest {
+    fun `error de red conserva la sesion y devuelve null`() = runTest {
         val sessionManager = FakeSessionManager(session)
         val repository = FakeAuthRepository(meResult = ApiResult.NetworkError)
 
         val result = RestaurarSesionUseCase(sessionManager, repository)()
 
-        assertFalse(result)
+        assertNull(result)
         assertNotNull(sessionManager.session.firstOrNull())
     }
 
     @Test
-    fun `unauthorized elimina la sesion`() = runTest {
+    fun `unauthorized elimina la sesion y devuelve null`() = runTest {
         val sessionManager = FakeSessionManager(session)
         val repository = FakeAuthRepository(
             meResult = ApiResult.HttpError(401, "UNAUTHORIZED", "Token invalido"),
@@ -54,7 +54,7 @@ class RestaurarSesionUseCaseTest {
 
         val result = RestaurarSesionUseCase(sessionManager, repository)()
 
-        assertFalse(result)
+        assertNull(result)
         assertNull(sessionManager.session.firstOrNull())
     }
 }

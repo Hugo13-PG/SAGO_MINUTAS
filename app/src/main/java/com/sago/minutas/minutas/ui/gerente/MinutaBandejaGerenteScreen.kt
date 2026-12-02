@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +31,9 @@ fun MinutaBandejaGerenteScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    viewModel.cargarMinutasPendientes()
+    LaunchedEffect(Unit) {
+        viewModel.cargarMinutasPendientes()
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -87,7 +90,9 @@ fun MinutaBandejaGerenteScreen(
                     if (minuta.estatus == "Pendiente") {
                         RowBotonesEstatus(
                             minutaId = minuta.id,
-                            onEstatusCambiado = { viewModel.cambiarEstatusMinuta(it.id, it.estatus) },
+                            onEstatusCambiado = { id, estatus ->
+                                viewModel.cambiarEstatusMinuta(id, estatus)
+                            },
                         )
                     }
                 }
@@ -106,7 +111,7 @@ fun MinutaBandejaGerenteScreen(
 @Composable
 private fun RowBotonesEstatus(
     minutaId: String,
-    onEstatusCambiado: (com.sago.minutas.minutas.domain.Minuta) -> Unit,
+    onEstatusCambiado: (id: String, estatus: String) -> Unit,
 ) {
     androidx.compose.foundation.layout.Row(
         modifier = Modifier.fillMaxWidth(),
@@ -115,27 +120,7 @@ private fun RowBotonesEstatus(
     ) {
         Button(
             onClick = {
-                onEstatusCambiado(
-                    com.sago.minutas.minutas.domain.Minuta(
-                        id = minutaId,
-                        cliente = "",
-                        vendedor = "",
-                        clienteId = null,
-                        clienteNombre = null,
-                        vendedorId = null,
-                        vendedorNombre = null,
-                        fecha = "",
-                        fechaISO = null,
-                        hora = "",
-                        detalles = "",
-                        actividades = com.sago.minutas.minutas.domain.Actividades(),
-                        estatus = "Autorizado",
-                        fotoUrl = null,
-                        ubicacion = null,
-                        createdAt = null,
-                        updatedAt = null,
-                    )
-                )
+                onEstatusCambiado(minutaId, "Autorizado")
             },
         ) {
             Text(text = stringResource(R.string.minuta_autorizar))
@@ -143,27 +128,7 @@ private fun RowBotonesEstatus(
 
         Button(
             onClick = {
-                onEstatusCambiado(
-                    com.sago.minutas.minutas.domain.Minuta(
-                        id = minutaId,
-                        cliente = "",
-                        vendedor = "",
-                        clienteId = null,
-                        clienteNombre = null,
-                        vendedorId = null,
-                        vendedorNombre = null,
-                        fecha = "",
-                        fechaISO = null,
-                        hora = "",
-                        detalles = "",
-                        actividades = com.sago.minutas.minutas.domain.Actividades(),
-                        estatus = "Rechazado",
-                        fotoUrl = null,
-                        ubicacion = null,
-                        createdAt = null,
-                        updatedAt = null,
-                    )
-                )
+                onEstatusCambiado(minutaId, "Rechazado")
             },
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                 containerColor = androidx.compose.ui.graphics.Color(0xFFE21C24),

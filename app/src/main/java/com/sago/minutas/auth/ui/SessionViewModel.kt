@@ -26,9 +26,9 @@ class SessionViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val haySesion = restaurarSesionUseCase()
-            _state.value = if (haySesion) {
-                SessionUiState.Authenticated(rol = Rol.OPERADOR)
+            val sesion = restaurarSesionUseCase()
+            _state.value = if (sesion != null) {
+                SessionUiState.Authenticated(rol = sesion.rol)
             } else {
                 SessionUiState.Unauthenticated
             }

@@ -9,21 +9,22 @@ class RestaurarSesionUseCase @Inject constructor(
     private val sessionManager: SessionManager,
     private val authRepository: AuthRepository,
 ) {
-    suspend operator fun invoke(): Boolean {
-        if (sessionManager.session.firstOrNull() == null) return false
+    suspend operator fun invoke(): Usuario? {
+        val sesionActual = sessionManager.session.firstOrNull()
+        if (sesionActual == null) return null
 
         val result = authRepository.me()
         return when (result) {
-            is ApiResult.Success -> true
+            is ApiResult.Success -> result.data
             is ApiResult.HttpError -> {
                 if (result.status == 401) {
                     sessionManager.clear()
                 }
-                false
+                null
             }
             ApiResult.NetworkError,
             is ApiResult.UnknownError,
-            -> false
+            -> null
         }
     }
 }
