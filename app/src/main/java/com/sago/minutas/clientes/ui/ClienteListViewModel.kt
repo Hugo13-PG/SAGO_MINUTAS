@@ -2,6 +2,7 @@ package com.sago.minutas.clientes.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sago.minutas.clientes.domain.ClienteRepository
 import com.sago.minutas.clientes.domain.ListarClientesUseCase
 import com.sago.minutas.core.network.ApiResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -52,3 +53,10 @@ data class ClienteListUiState(
     val items: List<com.sago.minutas.clientes.domain.Cliente> = emptyList(),
     val error: String? = null,
 )
+
+/**
+ * Función de fábrica para crear un [ClienteListViewModel] con un repositorio dado.
+ * Útil para tests donde no se quiere depender directamente de [ListarClientesUseCase].
+ */
+fun createClienteListViewModel(repository: ClienteRepository): ClienteListViewModel =
+    ClienteListViewModel(ListarClientesUseCase(repository))
