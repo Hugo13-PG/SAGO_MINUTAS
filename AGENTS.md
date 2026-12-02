@@ -23,7 +23,7 @@ merged into `CopiaHugo` from `sagochapu` (`6cd4e`).
 | Fase 0 — repo/backlog | Done | `docs/FASE_0_PLAN.md` |
 | Fase 1 — API base + Google auth + Swagger + deploy | **Done**, tag `v0.2.0-fase1` on `a98bf` | `docs/FASE_1_PLAN.md`, `docs/API_CONTRACT.md`, `docs/EVIDENCIAS.md` |
 | Fase 2 — business API + secure Firestore | **Done**, tag `v0.3.0-fase2`: WP6–WP9 + audit fixes, `migrar:apply`, QA newman 24/24, `storage.rules` y `firestore.rules`/índices desplegados (cliente directo `403`). Nota: capturas de consola y reviews formales pendientes | `docs/FASE_2_PLAN.md`, `docs/MODELO_DATOS.md`, `docs/evidencias/fase-2/README.md` |
-| Fase 3 — Android refactor | **In progress**: WP10 merged into `CopiaHugo` (`6cd4e`), WP11 delivered (OkHttp logging/timeouts, DataStore-injected session, 28 unit + 6 instrumented tests) and WP12 verified in runtime on `Pixel_10` (2026-12-01): real Google login (`POST /auth/google` `200`), session restored after `force-stop` (`GET /auth/me` `200`), explicit logout (DataStore 1328 → 0 B, back to login, no auto-enter) and the `401` path (`GET /auth/me` `401` → session cleared → login, no crash, no retry loop); package tree and `applicationId` are `com.sago.minutas` (new Firebase app + debug SHA-1); post-review fixes preserve sessions on network failures and exclude DataStore from Android backups. WP12's "navigate by role" and WP13–WP14 are pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
+| Fase 3 — Android refactor | **In progress**: WP10–WP13 delivered on `sagochapu` (HEAD `79bb93d`, pushed to `origin/sagochapu`): Hilt/KSP, Retrofit/OkHttp/serialization, DataStore, Credential Manager, Firebase Auth, `auth/` flow, minutas CRUD (`listar`, `obtener`, `crear`, `cambiarEstatus`, `subirFoto`), `clientes` catálogo + `ClienteDropdown`, navegación por rol (operador → lista, gerente → bandeja `Pendiente`), detalle de minuta, 28 unit tests, 6 instrumented tests, `assembleDebug`/`testDebugUnitTest`/`lintDebug` en verde. WP14 (DoD final, tests de UI Compose, foto upload en pantalla) pending | `docs/FASE_3_PLAN.md`, `docs/evidencias/fase-3/README.md`, `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 | Fases 4–7 — offline, extra, web, docs | Not started | `docs/PLAN_CUMPLIMIENTO_RUBRICA.md` |
 
 WP6–WP9 of `docs/FASE_2_PLAN.md` are implemented. WP6 adds
@@ -90,13 +90,10 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
   team member must register their own debug SHA-1 in Firebase to test the real login.
 - `android.disallowKotlinSourceSets=false` is set in `gradle.properties` so KSP can add generated
   sources under AGP 9's built-in Kotlin. It emits one experimental-option warning.
-- Verified on 2026-12-01 on `sagochapu` (base `32861ca`) after the session restore and backup fixes:
-  `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug` all pass;
-  `git diff --check` is clean apart from Git's
-  LF→CRLF notices. Re-verified on `CopiaHugo` (`6cd4e`) after integrating WP10 and restoring
-  `googleWebClientId`: `assembleDebug`, `testDebugUnitTest` (20 tests, 0 failures) and `lintDebug`
-  pass, and `BuildConfig.GOOGLE_WEB_CLIENT_ID` is non-empty. Kotlin still warns about deprecated
-  `Divider` / `Modifier.menuAnchor()` in the legacy `minutascreen.kt` until WP13.
+- Verified on 2026-12-01 on `sagochapu` (HEAD `79bb93d`): `assembleDebug`, `testDebugUnitTest`
+  (28 tests, 0 failures) and `lintDebug` all pass; `git diff --check` is clean apart from Git's
+  LF→CRLF notices. Kotlin still warns about deprecated `Divider` / `Modifier.menuAnchor()` in the
+  legacy `minutascreen.kt`.
 - WP11 verified on 2026-12-01: `HttpClientFactory` adds `HttpLoggingInterceptor` (`BODY` in debug,
   `Authorization` redacted) and 30 s connect/read/write timeouts; `DataStoreSessionManager` receives
   `DataStore<Preferences>` from Hilt (`SessionDataStore.kt` + `AppModule.provideSessionDataStore`).
@@ -247,12 +244,13 @@ until WP13.
   `operador` (a new profile is created with `activo: true`). `403 Usuario inactivo` blocks disabled
   accounts. On Render `ADMIN_EMAILS=qa@sagominutas.test`, but the profile created on 2026-12-01 for
   `hugoponcegonzalez50@gmail.com` is already `gerente`. Changing `ADMIN_EMAILS` does **not** change a
-  role already stored in Firestore. The UI is still identical for both roles until WP13.
+  role already stored in Firestore. WP13 delivers navigation by role (operador → `MINUTA_LISTA`,
+  gerente → `MINUTA_BANDEJA_GERENTE`).
 - There is **no** `FirebaseFirestore` in `auth/`, `core/`, `navigation/` or `MainActivity`. The old
   plaintext-password `loginscreen.kt` and the purple `ui/theme/` were removed.
 - `uisago/screens/minutascreen.kt` is still legacy: all state, validation and Firestore calls sit
   in the composable, its strings are hardcoded and the camera bitmap stays in memory. It remains as
-  a temporary destination until WP13 migrates minutas to the API.
+  a temporary destination; WP13 added the API-based minutas screens (`minutas/`) alongside it.
 - Photo capture there uses `ActivityResultContracts.TakePicturePreview()`; no `CAMERA` permission is
   declared because it delegates to the system camera app. Switching to CameraX requires adding it.
 - Real Firestore data after `migrar:apply` (2026-11-30): `usuarios` (7 docs: 5 legacy **without
