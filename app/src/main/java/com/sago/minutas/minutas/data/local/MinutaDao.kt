@@ -1,0 +1,64 @@
+package com.sago.minutas.minutas.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MinutaDao {
+
+    /** Historial del operador: minutas cuyo vendedor coincide con su nombre. */
+    @Query("SELECT * FROM minutas WHERE vendedorNombre = :vendedor ORDER BY createdAt DESC")
+    fun observarPorVendedor(vendedor: String): Flow<List<MinutaEntity>>
+
+    /** Bandeja del gerente: minutas en un estatus concreto (normalmente `Pendiente`). */
+    @Query("SELECT * FROM minutas WHERE estatus = :estatus ORDER BY createdAt DESC")
+    fun observarPendientes(estatus: String): Flow<List<MinutaEntity>>
+
+    @Query("SELECT * FROM minutas WHERE id = :id")
+    fun observarPorId(id: String): Flow<MinutaEntity?>
+
+    @Query("SELECT * FROM minutas WHERE id = :id")
+    suspend fun obtenerPorId(id: String): MinutaEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(minuta: MinutaEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(minutas: List<MinutaEntity>)
+
+    @Query("SELECT * FROM minutas WHERE pendienteSync = 1 ORDER BY createdAt ASC")
+    suspend fun pendientesDeSync(): List<MinutaEntity>
+
+    /**
+     * Marca la fila como ya confirmada por el servidor y copia los datos que
+     * devolvio la API. Conserva la foto local y su flag.
+     */
+    @Query(
+        "UPDATE minutas SET pendienteSync = 0, estatus = :estatus, fotoUrl = :fotoUrl, " +
+            "createdAt = :createdAt, updatedAt = :updatedAt, intentosSync = :intentosSync " +
+            "WHERE id = :id",
+    )
+    suspend fun marcarSincronizada(
+        id: String,
+        estatus: String,
+        fotoUrl: String?,
+        createdAt: String?,
+        updatedAt: String?,
+        intentosSync: Int,
+    )
+
+    @Query("UPDATE minutas SET fotoUrl = :url, fotoPendiente = 0 WHERE id = :id")
+    suspend fun marcarFotoSubida(id: String, url: String)
+
+    @Query("UPDATE minutas SET intentosSync = intentosSync + 1 WHERE id = :id")
+    suspend fun incrementarIntentos(id: String)
+
+    @Query("DELETE FROM minutas WHERE id = :id")
+    suspend fun eliminar(id: String)
+
+    @Query("SELECT COUNT(*) FROM minutas")
+    suspend fun contar(): Int
+}

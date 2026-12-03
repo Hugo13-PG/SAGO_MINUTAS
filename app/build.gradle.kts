@@ -50,6 +50,11 @@ android {
     }
 }
 
+ksp {
+    // Exporta el esquema de Room para versionarlo en app/schemas/ (sirve de contrato de migraciones).
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 configurations.all {
     resolutionStrategy {
         // Estas versiones son las últimas compatibles con compileSdk 36.1.
@@ -96,6 +101,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.play.services)
 
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
@@ -106,6 +114,7 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
