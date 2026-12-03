@@ -238,17 +238,24 @@ Checkpoints funcionales de la fase:
 
 ## 8. Definition of Done (Fase 2)
 
-- [ ] CRUD de minutas con filtros, paginación y orden.
-- [ ] Cambio de estatus con rol y transición validada.
-- [ ] CRUD de clientes y usuarios con baja lógica.
-- [ ] `GET /metricas/resumen`.
-- [ ] Subida de foto a Storage con `fotoUrl`.
-- [ ] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos.
-- [ ] Datos migrados: sin `contrasena`, fotos en Storage, backup exportado.
-- [ ] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado.
-- [ ] Los 3 integrantes con commits y revisiones cruzadas.
-- [ ] Tests y typecheck en verde; reglas activas verificadas.
-- [ ] Tag `v0.3.0-fase2`.
+- [x] CRUD de minutas con filtros, paginación y orden. (QA newman 2026-11-30)
+- [x] Cambio de estatus con rol y transición validada. (`200` gerente, `403` operador, `409` repetida)
+- [x] CRUD de clientes y usuarios con baja lógica. (QA newman 2026-11-30)
+- [x] `GET /metricas/resumen`. (QA newman 2026-11-30)
+- [x] Subida de foto a Storage con `fotoUrl`. (`200` + `fotoUrl`; con `storage.rules`
+  desplegadas el 2026-12-01 el `GET` público responde `200`)
+- [x] `firestore.rules`, `storage.rules`, `firebase.json` e índices compuestos **desplegados**.
+  (2026-12-01: `cloud.firestore` → ruleset `39374cb3…`, 3 índices de `minutas`; lectura y escritura
+  anónima `403`; evidencia en `docs/evidencias/fase-2/reglas-desplegadas.txt`.)
+- [x] Datos migrados: sin `contrasena`, fotos en Storage, backup exportado. (9/2/8/5, 2026-11-30)
+- [x] Swagger y Postman ampliados; `API_CONTRACT.md` actualizado. (24/24 requests, 48/48 aserciones;
+  Redocly lint: contrato válido, 3 warnings)
+- [x] Los 3 integrantes con commits. (`Hugo13-PG`, `jonathangmtz05`, `bryan171005`)
+- [ ] Revisiones cruzadas formales en GitHub. (los PR #1–#6 se fusionaron sin reviews registradas)
+- [x] Tests y typecheck en verde **y reglas activas verificadas**. (tests `104/104`; `storage.rules`
+  y `firestore.rules` activas; Admin SDK sigue leyendo; Render `/health` `200`)
+- [x] `ADMIN_EMAILS` fijado en Render. (`qa@sagominutas.test`, 2026-12-01; redeploy verificado)
+- [x] Tag `v0.3.0-fase2`.
 
 ---
 

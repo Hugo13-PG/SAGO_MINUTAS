@@ -23,6 +23,12 @@ normalizadas, 2 clientes normalizados, 6 fotos pendientes de subir, 0 fotos omit
 4 usuarios saneados. **No escribió nada**: los datos siguen intactos hasta que se ejecute
 `--apply`.
 
+El 2026-11-29, antes de aplicar, los backups generados por el propio script muestran
+**9 minutas (8 con `fotoBase64`), 2 clientes y 5 usuarios (los 5 con `contrasena`)**: el
+conteo original quedó desactualizado porque los datos siguen cambiando. Los dos intentos
+fallidos de `--apply` produjeron backups byte-idénticos, así que **todavía no se escribió
+nada** en Firestore.
+
 ## Modelo objetivo
 
 ```text
@@ -96,8 +102,15 @@ Los usuarios nuevos siguen creándose por `uid` con el flujo de Fase 1, que resp
 - El bucket se resuelve en `src/config/storage.ts`: `FIREBASE_STORAGE_BUCKET` si está
   definido; si no, `<FIREBASE_PROJECT_ID>.appspot.com`. La misma función (`nombreBucket()`)
   se usa para construir la URL en `--dry-run` y para subir el archivo en `--apply`, de modo
-  que no pueden divergir. En proyectos nuevos con bucket `*.firebasestorage.app` hay que
-  definir la variable de entorno.
+  que no pueden divergir. **El bucket real de este proyecto es
+  `sago-minutas.firebasestorage.app`** (ver `app/google-services.json` y
+  `app/web/src/firebase.js`), por lo que hay que definir
+  `FIREBASE_STORAGE_BUCKET=sago-minutas.firebasestorage.app` en local y en Render. Si se deja
+  vacío, `--apply` falla con `404 The specified bucket does not exist` al subir la primera
+  foto (el `dry-run` no lo detecta porque solo construye la URL). No copiar valores de
+  ejemplo literales como `nombre-real-del-bucket.firebasestorage.app`. Con `--apply`, el script
+  comprueba `bucket.exists()` antes del bucle de fotos y falla con un mensaje explicito si el
+  bucket no esta habilitado o el service account no puede verlo.
 - La URL se construye con el endpoint `firebasestorage.googleapis.com`, que aplica las
   reglas de Storage; `storage.rules` permite lectura pública de `fotos/**` y deniega
   toda escritura desde cliente (solo Admin SDK puede escribir).
@@ -106,8 +119,10 @@ Los usuarios nuevos siguen creándose por `uid` con el flujo de Fase 1, que resp
 ## Reglas e índices
 
 - `backend/firestore.rules`: `allow read, write: if false` para todo. El backend usa
-  Admin SDK y no está sujeto a reglas.
+  Admin SDK y no está sujeto a reglas. Desplegado el 2026-12-01 (ruleset `39374cb3…`); el cliente
+  directo recibe `403`.
 - `backend/storage.rules`: lectura pública en `fotos/**`, escritura denegada al cliente.
+  Desplegado el 2026-12-01 (ruleset `0eafc3bf…`); `fotoUrl` público responde `200`.
 - `backend/firebase.json`: apunta a ambos archivos y a `firestore.indexes.json`.
 - Índices compuestos de `minutas`: `estatus+fecha`, `clienteId+fecha`, `vendedorId+fecha`.
   Los dos últimos solo son útiles para documentos ya normalizados por la migración.
@@ -126,8 +141,10 @@ cerrarse; esa decisión queda registrada aquí.
   `docs/MODELO_DATOS.md`.
 - **Verificado:** `npm run typecheck`, `npm run typecheck:scripts`, `npm run build`, `npm test`
   (46/46) y `npm run migrar:dry-run` contra Firestore real (0 escrituras).
-- **Pendiente y deliberadamente diferido hasta el cierre de Fase 2:** `migrar:apply`, el despliegue
-  de `firestore.rules` / `storage.rules` / índices y la verificación del deploy de WP6 en Render.
+- **Hecho:** `migrar:apply` (2026-11-30), despliegue de `storage.rules` (2026-12-01; `fotoUrl`
+  público `200`) y despliegue de `firestore.rules` + índices (2026-12-01; ruleset `39374cb3…`,
+  lectura/escritura anónima `403`). `ADMIN_EMAILS=qa@sagominutas.test` configurado en Render
+  (2026-12-01; redeploy y login gerente `200` verificados).
 - **Excepción documentada:** la parte de "asignar `uid`" de la tarea 8 no se aplica a los 4
   usuarios legacy; ver la sección anterior.
 

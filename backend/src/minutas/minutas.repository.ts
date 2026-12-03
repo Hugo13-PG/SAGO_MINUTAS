@@ -6,7 +6,12 @@ import {
   serializarFotoUrl,
   serializarMinuta,
 } from "./minuta.adapter";
-import { ConflictoTransicionError, type Minuta, type MinutasRepository } from "./minuta.types";
+import {
+  ConflictoTransicionError,
+  type Minuta,
+  type MinutasRepository,
+  type ResultadoCrearMinuta,
+} from "./minuta.types";
 
 export const COLECCION_MINUTAS = "minutas";
 
@@ -17,11 +22,29 @@ function desdeSnapshot(documento: DocumentSnapshot): Minuta {
 /** Implementacion real. getDb() se llama dentro de cada metodo, nunca al importar. */
 export function crearMinutasRepository(): MinutasRepository {
   return {
-    async crear(datos, usuario, ahora) {
-      const referencia = getDb().collection(COLECCION_MINUTAS).doc();
-      const documento = serializarMinuta(datos, usuario, ahora);
-      await referencia.set(documento);
-      return normalizarMinuta(referencia.id, documento);
+    async crear(datos, usuario, ahora): Promise<ResultadoCrearMinuta> {
+      const db = getDb();
+      const coleccion = db.collection(COLECCION_MINUTAS);
+
+      if (!datos.idLocal) {
+        const referencia = coleccion.doc();
+        const documento = serializarMinuta(datos, usuario, ahora);
+        await referencia.set(documento);
+        return { minuta: normalizarMinuta(referencia.id, documento), creada: true };
+      }
+
+      // El id de la app es el id del documento: un reintento del worker cae en la misma
+      // referencia y la transaccion evita dos escrituras concurrentes del mismo id.
+      const referencia = coleccion.doc(datos.idLocal);
+      return db.runTransaction(async (transaccion) => {
+        const existente = await transaccion.get(referencia);
+        if (existente.exists) {
+          return { minuta: desdeSnapshot(existente), creada: false };
+        }
+        const documento = serializarMinuta(datos, usuario, ahora);
+        transaccion.set(referencia, documento);
+        return { minuta: normalizarMinuta(referencia.id, documento), creada: true };
+      });
     },
 
     async obtenerPorId(id) {

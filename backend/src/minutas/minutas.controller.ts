@@ -28,11 +28,11 @@ export function crearMinutasController({ service, subirFoto }: DependenciasMinut
         throw new HttpError(401, "UNAUTHORIZED", "Token de autorizacion ausente");
       }
 
-      const minuta = await service.crear(datos, {
+      const { minuta, creada } = await service.crear(datos, {
         uid: autenticado.uid,
         nombre: autenticado.nombre ?? autenticado.email,
       });
-      res.status(201).json({ minuta });
+      res.status(creada ? 201 : 200).json({ minuta });
     },
 
     async listar(req: Request, res: Response): Promise<void> {

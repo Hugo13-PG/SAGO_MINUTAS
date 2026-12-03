@@ -47,6 +47,14 @@ export interface DatosNuevaMinuta {
   latitud?: number;
   longitud?: number;
   ubicacionTexto?: string;
+  /** Id generado por la app offline; si existe, la creacion es idempotente. */
+  idLocal?: string | null;
+}
+
+export interface ResultadoCrearMinuta {
+  minuta: Minuta;
+  /** `false` cuando `idLocal` ya existia y se devolvio la minuta guardada. */
+  creada: boolean;
 }
 
 export type OrdenMinutas = "fecha" | "hora" | "estatus";
@@ -102,7 +110,7 @@ export class ConflictoTransicionError extends Error {
 
 /** Repositorio inyectable: la logica de negocio nunca habla con Firestore directo. */
 export interface MinutasRepository {
-  crear(datos: DatosNuevaMinuta, usuario: UsuarioCreador, ahora: string): Promise<Minuta>;
+  crear(datos: DatosNuevaMinuta, usuario: UsuarioCreador, ahora: string): Promise<ResultadoCrearMinuta>;
   obtenerPorId(id: string): Promise<Minuta | null>;
   listar(): Promise<Minuta[]>;
   actualizarEstatus(id: string, estatus: EstatusMinuta, ahora: string): Promise<Minuta | null>;

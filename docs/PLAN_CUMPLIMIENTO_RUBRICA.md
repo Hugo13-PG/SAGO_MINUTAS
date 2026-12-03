@@ -75,7 +75,7 @@ SAGO_MINUTAS/
 
 **🟡 Arquitectura, calidad y presentación**
 
-11. **Package incorrecto**: `loginscreen.kt` declara `package com.example.sgominutas` aunque está en `uisago/screens`. Es una señal de desorganización que el jurado puede notar.
+11. ~~**Package incorrecto**: `loginscreen.kt` declara `package com.example.sgominutas` aunque está en `uisago/screens`.~~ **Resuelto en WP10:** el árbol completo es `com.sago.minutas` y `loginscreen.kt` fue eliminado.
 12. **Strings hardcodeados** en todos los composables → imposible traducir sin refactor (necesario para el extra de traducciones).
 13. **Tema template sin usar**: `MainActivity` no envuelve en `SGOMINUTASTheme`; los colores SAGO están hardcodeados en cada pantalla.
 14. **Sin tests reales** (solo `ExampleUnitTest` / `ExampleInstrumentedTest`).

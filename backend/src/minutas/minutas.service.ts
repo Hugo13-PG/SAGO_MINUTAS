@@ -9,6 +9,7 @@ import {
   type FiltrosMinutas,
   type Minuta,
   type MinutasRepository,
+  type ResultadoCrearMinuta,
   type ResultadoListaMinutas,
   type UsuarioCreador,
 } from "./minuta.types";
@@ -19,7 +20,7 @@ export interface DependenciasMinutasService {
 }
 
 export interface MinutasService {
-  crear(datos: DatosNuevaMinuta, usuario: UsuarioCreador): Promise<Minuta>;
+  crear(datos: DatosNuevaMinuta, usuario: UsuarioCreador): Promise<ResultadoCrearMinuta>;
   listar(filtros: FiltrosMinutas): Promise<ResultadoListaMinutas>;
   obtener(id: string): Promise<Minuta>;
   cambiarEstatus(id: string, estatus: EstatusMinuta): Promise<Minuta>;

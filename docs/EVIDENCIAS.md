@@ -90,3 +90,16 @@ Las evidencias de la Fase 2 (WP9: contrato, Postman y QA) viven en
 las respuestas `401` de las rutas nuevas, Swagger y CORS locales, y la salida de `npm test`
 (104/104). Lo que exige credenciales (Render, reglas de Firestore/Storage, subida real de foto,
 `migrar:apply`) queda marcado como pendiente y sin capturas inventadas.
+
+## 7. Fase 3 — WP10, WP11 y WP12
+
+Las evidencias locales de la base arquitectónica Android, el login con Google/API y WP11 viven en
+[`evidencias/fase-3/README.md`](evidencias/fase-3/README.md). Incluyen compilación, **28 tests
+unitarios + 6 instrumentados**, lint, `git diff --check`, la pantalla de login confirmada con
+`uiautomator` y el **login real con Google** verificado el 2026-12-01: `POST /auth/google` → `200`
+con `rol: "gerente"`, sesión persistida y `GET /auth/me` → `200` con `Authorization` redactado tras
+reiniciar el proceso (`login-real-google.txt`, `sesion-restaurada.png`). El mismo día se verificaron
+en runtime el **logout explícito** (`logout.txt`: DataStore 1328 → 0 bytes,
+vuelta a login y sin auto-entrada al reabrir) y el **camino `401`** (`401.txt` + `401-pantalla.png`:
+`GET /auth/me` → `401`, sesión borrada y vuelta a login en una sola petición, sin crash). No se
+capturaron tokens ni contenido de DataStore.
