@@ -216,4 +216,23 @@ private class FakeMinutaRepository : MinutaRepository {
 
     override suspend fun subirFoto(id: String, foto: okhttp3.MultipartBody.Part): ApiResult<Minuta> =
         throw UnsupportedOperationException()
+
+    override fun observarMinutas(
+        filtro: com.sago.minutas.minutas.domain.FiltroMinutas,
+    ): kotlinx.coroutines.flow.Flow<List<Minuta>> = throw UnsupportedOperationException()
+
+    override fun observarMinuta(id: String): kotlinx.coroutines.flow.Flow<Minuta?> =
+        throw UnsupportedOperationException()
+
+    override suspend fun refrescar(
+        filtro: com.sago.minutas.minutas.domain.FiltroMinutas,
+    ): ApiResult<Unit> = throw UnsupportedOperationException()
+
+    override suspend fun refrescarMinuta(id: String): ApiResult<Unit> =
+        throw UnsupportedOperationException()
+
+    override suspend fun crearLocal(nuevaMinuta: NuevaMinuta): Minuta =
+        throw UnsupportedOperationException()
+
+    override suspend fun reintentarPendientes() = Unit
 }

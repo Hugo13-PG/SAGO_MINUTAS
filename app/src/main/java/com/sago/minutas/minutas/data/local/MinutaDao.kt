@@ -17,6 +17,15 @@ interface MinutaDao {
     @Query("SELECT * FROM minutas WHERE estatus = :estatus ORDER BY createdAt DESC")
     fun observarPendientes(estatus: String): Flow<List<MinutaEntity>>
 
+    /** Lista offline-first con filtros opcionales (vendedor y/o estatus). */
+    @Query(
+        "SELECT * FROM minutas " +
+            "WHERE (:vendedor IS NULL OR vendedorNombre = :vendedor) " +
+            "AND (:estatus IS NULL OR estatus = :estatus) " +
+            "ORDER BY createdAt DESC",
+    )
+    fun observar(vendedor: String?, estatus: String?): Flow<List<MinutaEntity>>
+
     @Query("SELECT * FROM minutas WHERE id = :id")
     fun observarPorId(id: String): Flow<MinutaEntity?>
 
@@ -31,6 +40,10 @@ interface MinutaDao {
 
     @Query("SELECT * FROM minutas WHERE pendienteSync = 1 ORDER BY createdAt ASC")
     suspend fun pendientesDeSync(): List<MinutaEntity>
+
+    /** Ids de las filas que aun no confirma el servidor; el refresco no debe pisarlas. */
+    @Query("SELECT id FROM minutas WHERE pendienteSync = 1")
+    suspend fun idsPendientesDeSync(): List<String>
 
     /**
      * Marca la fila como ya confirmada por el servidor y copia los datos que

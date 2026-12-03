@@ -2,12 +2,16 @@ package com.sago.minutas.testing
 
 import com.sago.minutas.core.network.ApiResult
 import com.sago.minutas.minutas.domain.Actividades
+import com.sago.minutas.minutas.domain.FiltroMinutas
 import com.sago.minutas.minutas.domain.ListaMinutas
 import com.sago.minutas.minutas.domain.Meta
 import com.sago.minutas.minutas.domain.Minuta
 import com.sago.minutas.minutas.domain.MinutaRepository
 import com.sago.minutas.minutas.domain.NuevaMinuta
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import okhttp3.MultipartBody
 
 /**
@@ -67,6 +71,47 @@ class FakeMinutaRepository : MinutaRepository {
         ultimoId = id
         bloqueo?.await()
         return subirFotoResult ?: error("subirFotoResult sin configurar")
+    }
+
+    // --- Contrato offline-first (WP16) ---
+
+    /** Estado local simulado para los ViewModels que observan Room. */
+    val minutasFlow = MutableStateFlow<List<Minuta>>(emptyList())
+
+    var refrescarResult: ApiResult<Unit> = ApiResult.Success(Unit)
+    var refrescarLlamadas = 0
+    var reintentosLlamadas = 0
+    var crearLocalResult: Minuta? = null
+    var ultimoFiltro: FiltroMinutas? = null
+
+    override fun observarMinutas(filtro: FiltroMinutas): Flow<List<Minuta>> = minutasFlow
+
+    override fun observarMinuta(id: String): Flow<Minuta?> =
+        minutasFlow.map { lista -> lista.firstOrNull { it.id == id } }
+
+    override suspend fun refrescar(filtro: FiltroMinutas): ApiResult<Unit> {
+        refrescarLlamadas++
+        ultimoFiltro = filtro
+        ultimoVendedor = filtro.vendedor
+        bloqueo?.await()
+        return refrescarResult
+    }
+
+    override suspend fun refrescarMinuta(id: String): ApiResult<Unit> {
+        refrescarLlamadas++
+        ultimoId = id
+        bloqueo?.await()
+        return refrescarResult
+    }
+
+    override suspend fun crearLocal(nuevaMinuta: NuevaMinuta): Minuta {
+        bloqueo?.await()
+        return crearLocalResult ?: error("crearLocalResult sin configurar")
+    }
+
+    override suspend fun reintentarPendientes() {
+        reintentosLlamadas++
+        bloqueo?.await()
     }
 
     companion object {

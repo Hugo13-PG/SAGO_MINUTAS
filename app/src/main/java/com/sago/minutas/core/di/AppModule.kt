@@ -17,7 +17,9 @@ import com.sago.minutas.core.session.sagoSessionDataStore
 import com.sago.minutas.clientes.data.ClienteRepositoryImpl
 import com.sago.minutas.clientes.domain.ClienteRepository
 import com.sago.minutas.minutas.data.MinutaRepositoryImpl
+import com.sago.minutas.minutas.data.SincronizadorNoOp
 import com.sago.minutas.minutas.domain.MinutaRepository
+import com.sago.minutas.minutas.domain.Sincronizador
 import com.google.firebase.auth.FirebaseAuth
 import dagger.Binds
 import dagger.Module
@@ -57,6 +59,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindMinutaRepository(impl: MinutaRepositoryImpl): MinutaRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSincronizador(impl: SincronizadorNoOp): Sincronizador
 
     @Binds
     @Singleton

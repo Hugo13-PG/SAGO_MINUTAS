@@ -18,4 +18,8 @@ data class Minuta(
     val ubicacion: Ubicacion?,
     val createdAt: String?,
     val updatedAt: String?,
+    /** `true` mientras la minuta solo existe en Room y aun no la confirma el servidor. */
+    val pendienteSync: Boolean = false,
+    /** Ruta local de la foto capturada en el dispositivo (se usa desde WP18). */
+    val fotoLocal: String? = null,
 )
