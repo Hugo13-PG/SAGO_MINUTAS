@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +39,7 @@ import com.sago.minutas.core.ui.theme.SagoInk
 fun MinutaFormScreen(
     onMinutaCreada: (com.sago.minutas.minutas.domain.Minuta) -> Unit,
     onVolver: () -> Unit,
+    vendedorSugerido: String? = null,
     viewModel: MinutaFormViewModel = hiltViewModel(),
     clienteViewModel: ClienteListViewModel = hiltViewModel(),
 ) {
@@ -41,7 +47,7 @@ fun MinutaFormScreen(
 
     var clienteId by remember { mutableStateOf("") }
     var clienteNombre by remember { mutableStateOf("") }
-    var vendedor by remember { mutableStateOf("") }
+    var vendedor by remember(vendedorSugerido) { mutableStateOf(vendedorSugerido.orEmpty()) }
     var fecha by remember { mutableStateOf("") }
     var hora by remember { mutableStateOf("") }
     var detalles by remember { mutableStateOf("") }
@@ -50,12 +56,15 @@ fun MinutaFormScreen(
     var recolectarDesecho by remember { mutableStateOf(false) }
     var recolectarRenovado by remember { mutableStateOf(false) }
 
-    state.minutaCreada?.let { minuta ->
-        onMinutaCreada(minuta)
+    LaunchedEffect(state.minutaCreada) {
+        state.minutaCreada?.let(onMinutaCreada)
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -110,46 +119,26 @@ fun MinutaFormScreen(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = talachear,
-                    onCheckedChange = { talachear = it },
-                )
-                Text(text = stringResource(R.string.minuta_actividad_talachear))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = semaforear,
-                    onCheckedChange = { semaforear = it },
-                )
-                Text(text = stringResource(R.string.minuta_actividad_semaforear))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = recolectarDesecho,
-                    onCheckedChange = { recolectarDesecho = it },
-                )
-                Text(text = stringResource(R.string.minuta_actividad_recolectar_desecho))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = recolectarRenovado,
-                    onCheckedChange = { recolectarRenovado = it },
-                )
-                Text(text = stringResource(R.string.minuta_actividad_recolectar_renovado))
-            }
+            FilaActividad(
+                texto = stringResource(R.string.minuta_actividad_talachear),
+                marcada = talachear,
+                onMarcar = { talachear = it },
+            )
+            FilaActividad(
+                texto = stringResource(R.string.minuta_actividad_semaforear),
+                marcada = semaforear,
+                onMarcar = { semaforear = it },
+            )
+            FilaActividad(
+                texto = stringResource(R.string.minuta_actividad_recolectar_desecho),
+                marcada = recolectarDesecho,
+                onMarcar = { recolectarDesecho = it },
+            )
+            FilaActividad(
+                texto = stringResource(R.string.minuta_actividad_recolectar_renovado),
+                marcada = recolectarRenovado,
+                onMarcar = { recolectarRenovado = it },
+            )
         }
 
         state.error?.let { errorKey ->
@@ -193,5 +182,29 @@ fun MinutaFormScreen(
         ) {
             Text(text = stringResource(R.string.minuta_boton_volver))
         }
+    }
+}
+
+@Composable
+private fun FilaActividad(
+    texto: String,
+    marcada: Boolean,
+    onMarcar: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = marcada,
+                onValueChange = onMarcar,
+                role = Role.Checkbox,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(
+            checked = marcada,
+            onCheckedChange = null,
+        )
+        Text(text = texto)
     }
 }

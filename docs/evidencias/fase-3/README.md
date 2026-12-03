@@ -24,9 +24,10 @@ se inventaron capturas de Firebase, Render o Storage.
 | Sesión restaurada en arranque en frío | `sesion-restaurada.png` | Tras `am force-stop`, la app entra directo a la pantalla de minuta sin pasar por el login | ✅ |
 | Logout explícito | `logout.txt` | DataStore 1328 → 0 bytes, vuelta a login y, tras `force-stop` + reabrir, **no** auto-entra (sin llamada a `/auth/me`); sin crash. Incluye el volcado de `uiautomator` con los textos del login; la captura de pantalla se descartó por salir corrupta y no se commitea | ✅ |
 | `401` en runtime | `401.txt`, `401-pantalla.png` | `GET /auth/me` → `401` con el token invalidado; `refresh()` devuelve `null`, la sesión se borra (1328 → 0 bytes) y la app vuelve a login en una sola petición, sin crash | ✅ |
-| Navegación por rol | `SagoNavHost.kt` (código) | Implementada: operador → `MINUTA_LISTA`, gerente → `MINUTA_BANDEJA_GERENTE`. Verificada por código y compilación, **no** en runtime | ⚠️ |
-| Test de UI Compose del formulario | `MinutaFormScreenTest.kt` (código) | 3 `@Test` de validación/estados; compila con `assembleDebugAndroidTest`, **no** ejecutado en dispositivo | ⚠️ |
+| Navegación por rol | `SagoNavHost.kt` (código), `a2-gerente-runtime.txt` | Implementada: operador → `MINUTA_LISTA`, gerente → `MINUTA_BANDEJA_GERENTE`. El camino del gerente se verificó en runtime el 2026-12-02; el del operador sigue pendiente (A3) | ⚠️ |
+| Test de UI Compose del formulario | `androidtest-9-9.txt` | **9 tests en 3 clases, 0 fallos** en `Pixel_10` (API 37) el 2026-12-03, incluidos los 3 de `MinutaFormScreenTest`; la primera corrida falló por un hilo mal usado en el test y destapó dos bugs reales de WP13 (dropdown sin `cargarClientes()` y sin `menuAnchor()`), ya corregidos | ✅ |
 | Arreglo del build de WP13 | `wp13-build-fix.txt` | El tip `014f1` no compilaba (4 errores + el fake del test); tras el arreglo `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` (28/0) y `lintDebug` (0 errores) en verde el 2026-12-02 | ✅ |
+| A2 — rol gerente en runtime | `a2-gerente-runtime.txt` + `a2-01…a2-12` | Login/sesión, bandeja, detalle y «Volver», alta de minuta (`POST` 201), foto (`415` → fix de MIME → `200` con URL pública), `PATCH` 200 con un solo envío en doble toque y `409` con mensaje localizado, todo contra Render | ✅ |
 
 El detalle de la corrida real (líneas de logcat ya filtradas, rol devuelto por la API y árbol de
 accesibilidad) está en `login-real-google.txt`. El cuerpo de `POST /auth/google` contiene el
@@ -171,13 +172,17 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
 - WP13 llegó el 2026-12-02 (`sagochapu` → `CopiaHugo`, tip `014f1`) y su tip **no compilaba**; el
   arreglo y su verificación están en `wp13-build-fix.txt`. Con ese arreglo, `app/src` ya no contiene
   `FirebaseFirestore` (se eliminó `uisago/screens/minutascreen.kt`).
-- Sigue sin verificarse en runtime: crear/listar minutas contra Render, historial del operador,
-  bandeja y autorización del gerente, `403` del operador, y `ClienteDropdown` contra `GET /clientes`.
-  El código existe y compila, pero no se ejecutó la app con los dos roles.
-- `connectedDebugAndroidTest` no se re-ejecutó tras WP13 (no había emulador). El APK de tests
-  compila; los 9 `@Test` instrumentados (3 clases, incluido `MinutaFormScreenTest`) siguen
-  pendientes de correr en un dispositivo. La corrida de 6 tests en `Pixel_10` documentada en
-  `tests.txt` es de WP11.
+- ~~Sigue sin verificarse en runtime: crear/listar minutas contra Render, historial del operador,
+  bandeja y autorización del gerente, `403` del operador, y `ClienteDropdown` contra `GET /clientes`.~~
+  El rol **gerente** se verificó en runtime el 2026-12-02: el alta (`POST` 201), la bandeja, la
+  autorización (`PATCH` 200) y el `ClienteDropdown` contra `GET /clientes` están en
+  `a2-gerente-runtime.txt`. Siguen sin ejecutarse con la app el **rol operador**, el `403` de usuario
+  inactivo (A3, requieren `bryan171005@gmail.com`) y el `413` de una foto > 5 MB.
+- `connectedDebugAndroidTest` se ejecutó por primera vez completo el 2026-12-03 en `Pixel_10` (API 37):
+  **9 tests en 3 clases, 0 fallos** (ver `androidtest-9-9.txt`). La primera corrida falló por un
+  `setContent` fuera del hilo principal en `MinutaFormScreenTest`; al corregirlo salieron dos bugs
+  reales de WP13 (el dropdown nunca llamaba a `cargarClientes()` y le faltaba `menuAnchor()`), ya
+  corregidos. La corrida de 6 tests documentada en `tests.txt` es de WP11.
 - La evidencia del `401` (`401.txt`) es de la versión anterior de `RestaurarSesionUseCase`, que ahora
   devuelve `Usuario?` en vez de `Boolean`; conviene repetirla con el código actual.
 - Fase 2 ya está cerrada (`v0.3.0-fase2`); solo quedan pendientes las capturas de consola de Render

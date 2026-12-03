@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,22 +35,28 @@ import com.sago.minutas.core.ui.theme.SagoInk
 @Composable
 fun MinutaListScreen(
     onNuevaMinuta: () -> Unit,
+    onMinutaClick: (String) -> Unit,
     onLogout: () -> Unit,
     sessionUiState: SessionUiState,
     viewModel: MinutaListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val rolTexto = when (sessionUiState) {
-        is SessionUiState.Authenticated -> when (sessionUiState.rol) {
-            Rol.GERENTE -> "Gerente"
-            Rol.OPERADOR -> "Operador"
-        }
-        else -> "Desconocido"
+    val sesion = sessionUiState as? SessionUiState.Authenticated
+    val nombreSesion = sesion?.nombre
+
+    val rolTexto = when (sesion?.rol) {
+        Rol.GERENTE -> stringResource(R.string.rol_gerente)
+        Rol.OPERADOR -> stringResource(R.string.rol_operador)
+        null -> stringResource(R.string.rol_desconocido)
     }
 
-    val esGerente = sessionUiState is SessionUiState.Authenticated &&
-        sessionUiState.rol == Rol.GERENTE
+    // El operador solo ve su propio historial (FASE_3_PLAN §6.5); el gerente ve todo.
+    val vendedorFiltro = if (sesion?.rol == Rol.OPERADOR) nombreSesion else null
+
+    LaunchedEffect(vendedorFiltro) {
+        viewModel.cargarMinutas(vendedor = vendedorFiltro)
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -65,6 +73,14 @@ fun MinutaListScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        nombreSesion?.takeIf { it.isNotBlank() }?.let { nombre ->
+            Text(
+                text = nombre,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         state.error?.let { errorKey ->
             Text(
@@ -90,22 +106,26 @@ fun MinutaListScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(state.items) { minuta ->
+            items(state.items, key = { it.id }) { minuta ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            /* navegar a detalle se maneja desde el NavHost con argumentos */
-                        },
+                        .clickable { onMinutaClick(minuta.id) },
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
                             text = minuta.cliente ?: stringResource(R.string.minuta_sin_cliente),
                             style = MaterialTheme.typography.titleMedium,
                             color = SagoInk,
+                        )
+                        Text(
+                            text = "${stringResource(R.string.minuta_campo_vendedor)}: " +
+                                (minuta.vendedor ?: "—"),
+                            style = MaterialTheme.typography.labelMedium,
                         )
                         Text(
                             text = "${stringResource(R.string.minuta_estatus)}: ${minuta.estatus}",
@@ -120,20 +140,18 @@ fun MinutaListScreen(
             }
         }
 
-        if (esGerente) {
-            Button(
-                onClick = onNuevaMinuta,
-                modifier = Modifier.align(Alignment.End),
-            ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onLogout) {
+                Text(text = stringResource(R.string.logout))
+            }
+
+            Button(onClick = onNuevaMinuta) {
                 Text(text = stringResource(R.string.minuta_nueva))
             }
-        }
-
-        TextButton(
-            onClick = onLogout,
-            modifier = Modifier.align(Alignment.End),
-        ) {
-            Text(text = stringResource(R.string.logout))
         }
     }
 }

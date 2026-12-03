@@ -14,7 +14,11 @@ fun mensajeError(errorKey: String): String = when (errorKey) {
     "error_network" -> stringResource(R.string.error_network)
     "error_unknown" -> stringResource(R.string.error_unknown)
     "error_foto" -> stringResource(R.string.error_al_leer_foto)
-    "401" -> stringResource(R.string.error_unauthorized)
-    "403" -> stringResource(R.string.error_forbidden)
+    "401", "UNAUTHORIZED" -> stringResource(R.string.error_unauthorized)
+    "403", "FORBIDDEN" -> stringResource(R.string.error_forbidden)
+    "409", "CONFLICT" -> stringResource(R.string.error_conflict)
+    "404", "NOT_FOUND" -> stringResource(R.string.error_not_found)
+    "500", "INTERNAL_ERROR" -> stringResource(R.string.error_internal)
+    "413", "PAYLOAD_TOO_LARGE" -> stringResource(R.string.error_payload_too_large)
     else -> errorKey
 }

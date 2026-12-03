@@ -1010,17 +1010,39 @@ en el back stack.
 
 ### Checkpoint 3 — fin de WP13
 
-- [ ] Crear minuta desde la app y verla en `GET /minutas` (misma `id`).
-- [ ] El operador ve su historial; el gerente ve la bandeja `Pendiente`.
+- [x] Crear minuta desde la app y verla en `GET /minutas` (misma `id`). Verificado el 2026-12-02 en
+  A2: `POST /minutas` → `201` con `id 8wocAFbxNZbgfgwhen4j`; aparece en la bandeja y su
+  `GET /minutas/8wocAFbxNZbgfgwhen4j` → `200` devuelve los mismos datos.
+- [ ] El operador ve su historial; el gerente ve la bandeja `Pendiente`. **Gerente verificado** en
+  runtime el 2026-12-02 (bandeja con `estatus=Pendiente` y datos reales); el operador sigue pendiente
+  (A3).
 - [ ] El gerente autoriza y el estatus cambia en la API; el operador recibe `403` si lo intenta.
-- [ ] `ClienteDropdown` sale de `GET /clientes`, no de una lista hardcodeada.
+  **Mitad del gerente verificada** el 2026-12-02: `PATCH /minutas/{id}/estatus` → `200`, un solo
+  envío con doble toque y `409` localizado al forzar el conflicto; el `403` del operador depende de
+  A3.
+- [x] `ClienteDropdown` sale de `GET /clientes`, no de una lista hardcodeada. Verificado en runtime
+  el 2026-12-02: al abrir el campo aparecen los clientes reales (`Fersa`, `Setramex Transportes`).
 
 **Estado 2026-12-02:** el código de los cuatro puntos existe y compila, y `ClienteDropdown` consume
 `ClienteListViewModel` → `GetClientesUseCase` (sin listas hardcodeadas), pero **ninguno se ha
 verificado en runtime** contra Render con los dos roles: el emulador se apagó y esta sesión solo
-cubrió compilación, tests JVM y lint. Por eso los cuatro siguen sin marcar. Además falta ejecutar
-`connectedDebugAndroidTest` con el nuevo `MinutaFormScreenTest`; compila, pero no se ha corrido en
-un dispositivo.
+cubrió compilación, tests JVM y lint. Por eso los cuatro siguen sin marcar.
+
+**Estado 2026-12-03 (A1 de Fase 4):** `connectedDebugAndroidTest` ya se ejecutó completo en
+`Pixel_10` (API 37): **9 tests en 3 clases, 0 fallos** (`evidencias/fase-3/androidtest-9-9.txt`). Al
+correrlo salieron y se corrigieron dos bugs reales de WP13 que impedían crear minutas: el dropdown
+no llamaba a `cargarClientes()` (siempre vacío y botón "Crear minuta" deshabilitado) y le faltaba
+`Modifier.menuAnchor()` (el menú no se abría al tocar el campo).
+
+**Estado 2026-12-02 (A2 de Fase 4):** verificación manual del rol **gerente** contra Render, en
+`Pixel_10` (API 37) y con `hugoponcegonzalez50@gmail.com`. Se probaron login/sesión, bandeja,
+detalle y «Volver», alta de minuta (`POST` 201), foto y autorización. La foto destapó un tercer bug
+real de WP13: Android enviaba el MIME comodín y el backend respondía `415`; se corrigió en
+`MinutaDetailViewModel` (MIME exacto o detectado por firma) y el reintento dio `200` con URL pública
+`200`. La autorización dio `PATCH` `200` con un solo envío en doble toque, y un `409` forzado mostró
+«No se pudo cambiar el estatus (El registro ya cambió de estado en el servidor)». Detalle y capturas
+en `evidencias/fase-3/a2-gerente-runtime.txt` y `a2-01…a2-12`. Queda para A3 el rol operador y el
+`403`.
 
 ### Checkpoint 4 — fin de WP14 (DoD)
 

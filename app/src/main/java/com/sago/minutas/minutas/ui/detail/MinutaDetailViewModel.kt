@@ -69,8 +69,9 @@ class MinutaDetailViewModel @Inject constructor(
                 return@launch
             }
             val bytes = inputStream.use { it.readBytes() }
-            val requestBody = bytes.toRequestBody("image/*".toMediaType())
-            val parte = MultipartBody.Part.createFormData("foto", "foto.jpg", requestBody)
+            val (mime, extension) = resolverMime(fotoUri, bytes)
+            val requestBody = bytes.toRequestBody(mime.toMediaType())
+            val parte = MultipartBody.Part.createFormData("foto", "foto.$extension", requestBody)
 
             val result = subirFotoMinutaUseCase(id, parte)
             _uiState.value = when (result) {
@@ -94,6 +95,55 @@ class MinutaDetailViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * El backend solo acepta MIME raster exactos (image/png, image/jpeg, ...); enviar
+     * el comodin de tipo hace que multer responda 415. Se usa el tipo que declara el
+     * proveedor y, si no es utilizable, se detecta por la firma del archivo.
+     */
+    private fun resolverMime(fotoUri: Uri, bytes: ByteArray): Pair<String, String> =
+        mimeDeFoto(context.contentResolver.getType(fotoUri), bytes)
+}
+
+private val EXTENSION_POR_MIME = mapOf(
+    "image/jpeg" to "jpg",
+    "image/jpg" to "jpg",
+    "image/png" to "png",
+    "image/webp" to "webp",
+    "image/gif" to "gif",
+    "image/bmp" to "bmp",
+    "image/heic" to "heic",
+    "image/heif" to "heif",
+)
+
+/**
+ * Devuelve un MIME concreto y su extension. Nunca devuelve comodines (`image/...`): si el
+ * proveedor no da un tipo usable se usa la firma del archivo.
+ */
+internal fun mimeDeFoto(mimeProveedor: String?, bytes: ByteArray): Pair<String, String> {
+    val delProveedor = mimeProveedor?.lowercase()?.takeIf { it in EXTENSION_POR_MIME }
+    val mime = delProveedor ?: detectarMime(bytes)
+    return mime to (EXTENSION_POR_MIME[mime] ?: "jpg")
+}
+
+private fun detectarMime(bytes: ByteArray): String = when {
+    bytes.size >= 8 &&
+        bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() &&
+        bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() -> "image/png"
+    bytes.size >= 3 &&
+        bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() &&
+        bytes[2] == 0xFF.toByte() -> "image/jpeg"
+    bytes.size >= 6 &&
+        bytes[0].toInt().toChar() == 'G' && bytes[1].toInt().toChar() == 'I' &&
+        bytes[2].toInt().toChar() == 'F' -> "image/gif"
+    bytes.size >= 12 &&
+        bytes[0].toInt().toChar() == 'R' && bytes[1].toInt().toChar() == 'I' &&
+        bytes[2].toInt().toChar() == 'F' && bytes[3].toInt().toChar() == 'F' &&
+        bytes[8].toInt().toChar() == 'W' && bytes[9].toInt().toChar() == 'E' &&
+        bytes[10].toInt().toChar() == 'B' && bytes[11].toInt().toChar() == 'P' -> "image/webp"
+    bytes.size >= 2 &&
+        bytes[0].toInt().toChar() == 'B' && bytes[1].toInt().toChar() == 'M' -> "image/bmp"
+    else -> "image/jpeg"
 }
 
 data class MinutaDetailUiState(

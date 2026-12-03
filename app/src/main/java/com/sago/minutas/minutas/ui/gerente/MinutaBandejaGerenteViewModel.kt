@@ -53,24 +53,31 @@ class MinutaBandejaGerenteViewModel @Inject constructor(
     }
 
     fun cambiarEstatusMinuta(id: String, estatus: String) {
+        if (_uiState.value.cambiandoEstatusId != null) return
+        _uiState.value = _uiState.value.copy(cambiandoEstatusId = id, errorEstatus = null)
+
         viewModelScope.launch {
             val result = cambiarEstatusMinutaUseCase(id, estatus)
-            when (result) {
-                is ApiResult.Success -> {
-                    _uiState.value = _uiState.value.copy(
-                        error = null,
-                    )
-                    cargarMinutasPendientes()
-                }
-                ApiResult.NetworkError -> _uiState.value = _uiState.value.copy(
-                    error = "error_network",
+            _uiState.value = when (result) {
+                is ApiResult.Success -> _uiState.value.copy(
+                    cambiandoEstatusId = null,
+                    errorEstatus = null,
                 )
-                is ApiResult.HttpError -> _uiState.value = _uiState.value.copy(
-                    error = result.code,
+                ApiResult.NetworkError -> _uiState.value.copy(
+                    cambiandoEstatusId = null,
+                    errorEstatus = "error_network",
                 )
-                is ApiResult.UnknownError -> _uiState.value = _uiState.value.copy(
-                    error = "error_unknown",
+                is ApiResult.HttpError -> _uiState.value.copy(
+                    cambiandoEstatusId = null,
+                    errorEstatus = result.code,
                 )
+                is ApiResult.UnknownError -> _uiState.value.copy(
+                    cambiandoEstatusId = null,
+                    errorEstatus = "error_unknown",
+                )
+            }
+            if (result is ApiResult.Success) {
+                cargarMinutasPendientes()
             }
         }
     }
@@ -80,4 +87,6 @@ data class MinutaBandejaGerenteUiState(
     val isLoading: Boolean = false,
     val items: List<com.sago.minutas.minutas.domain.Minuta> = emptyList(),
     val error: String? = null,
+    val cambiandoEstatusId: String? = null,
+    val errorEstatus: String? = null,
 )

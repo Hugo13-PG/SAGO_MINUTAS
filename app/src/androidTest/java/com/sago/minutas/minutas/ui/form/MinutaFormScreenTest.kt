@@ -1,7 +1,6 @@
 package com.sago.minutas.minutas.ui.form
 
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,7 +25,6 @@ import com.sago.minutas.minutas.domain.CrearMinutaUseCase
 import com.sago.minutas.minutas.domain.Minuta
 import com.sago.minutas.minutas.domain.MinutaRepository
 import com.sago.minutas.minutas.domain.NuevaMinuta
-import kotlinx.coroutines.test.runTest
 
 @RunWith(AndroidJUnit4::class)
 class MinutaFormScreenTest {
@@ -35,7 +33,7 @@ class MinutaFormScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun crear_minuta_exitoso_envia_datos_al_use_case() = runTest {
+    fun crear_minuta_exitoso_envia_datos_al_use_case() {
         val fakeRepo = FakeMinutaRepository()
         val useCase = CrearMinutaUseCase(fakeRepo)
         fakeRepo.resultToReturn = ApiResult.Success(
@@ -63,7 +61,7 @@ class MinutaFormScreenTest {
         val clienteViewModel = createClienteListViewModel(FakeClienteRepository())
         val formViewModel = MinutaFormViewModel(useCase)
 
-        composeRule.activity.setContent {
+        composeRule.setContent {
             MinutaFormScreen(
                 onMinutaCreada = { /* navegar a lista */ },
                 onVolver = { /* volver a lista */ },
@@ -100,7 +98,7 @@ class MinutaFormScreenTest {
     }
 
     @Test
-    fun error_http_se_muestra_en_pantalla() = runTest {
+    fun error_http_se_muestra_en_pantalla() {
         val fakeRepo = FakeMinutaRepository()
         fakeRepo.resultToReturn = ApiResult.HttpError(400, "VALIDATION_ERROR", "Cliente invalido")
         val useCase = CrearMinutaUseCase(fakeRepo)
@@ -108,7 +106,7 @@ class MinutaFormScreenTest {
         val clienteViewModel = createClienteListViewModel(FakeClienteRepository())
         val formViewModel = MinutaFormViewModel(useCase)
 
-        composeRule.activity.setContent {
+        composeRule.setContent {
             MinutaFormScreen(
                 onMinutaCreada = { },
                 onVolver = { },
@@ -128,14 +126,14 @@ class MinutaFormScreenTest {
     }
 
     @Test
-    fun boton_crear_esta_deshabilitado_sin_campos() = runTest {
+    fun boton_crear_esta_deshabilitado_sin_campos() {
         val fakeRepo = FakeMinutaRepository()
         val useCase = CrearMinutaUseCase(fakeRepo)
 
         val clienteViewModel = createClienteListViewModel(FakeClienteRepository())
         val formViewModel = MinutaFormViewModel(useCase)
 
-        composeRule.activity.setContent {
+        composeRule.setContent {
             MinutaFormScreen(
                 onMinutaCreada = { },
                 onVolver = { },

@@ -1,36 +1,23 @@
 package com.sago.minutas.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.sago.minutas.R
+import androidx.navigation.navArgument
 import com.sago.minutas.auth.ui.LoginScreen
 import com.sago.minutas.auth.ui.SessionUiState
 import com.sago.minutas.auth.ui.SessionViewModel
-import com.sago.minutas.clientes.ui.ClienteListViewModel
 import com.sago.minutas.core.session.Rol
 import com.sago.minutas.minutas.ui.detail.MinutaDetailScreen
-import com.sago.minutas.minutas.ui.detail.MinutaDetailViewModel
 import com.sago.minutas.minutas.ui.form.MinutaFormScreen
-import com.sago.minutas.minutas.ui.form.MinutaFormViewModel
-import com.sago.minutas.minutas.ui.list.MinutaListScreen
-import com.sago.minutas.minutas.ui.list.MinutaListViewModel
 import com.sago.minutas.minutas.ui.gerente.MinutaBandejaGerenteScreen
-import com.sago.minutas.minutas.ui.gerente.MinutaBandejaGerenteViewModel
+import com.sago.minutas.minutas.ui.list.MinutaListScreen
 
 @Composable
 fun SagoNavHost(
@@ -43,6 +30,8 @@ fun SagoNavHost(
         PantallaCargando()
         return
     }
+
+    val nombreSesion = (sessionState as? SessionUiState.Authenticated)?.nombre
 
     val startDestination = when (sessionState) {
         is SessionUiState.Authenticated -> if (sessionState.rol == Rol.GERENTE) {
@@ -78,6 +67,9 @@ fun SagoNavHost(
                 onNuevaMinuta = {
                     navController.navigate(Route.MINUTA_FORMULARIO)
                 },
+                onMinutaClick = { minutaId ->
+                    navController.navigate(Route.detalle(minutaId))
+                },
                 onLogout = {
                     sessionViewModel.onLogout()
                     navController.navigate(Route.LOGIN) {
@@ -91,53 +83,41 @@ fun SagoNavHost(
 
         composable(Route.MINUTA_FORMULARIO) {
             MinutaFormScreen(
-                onMinutaCreada = { minuta ->
-                    navController.navigate(Route.MINUTA_LISTA) {
-                        popUpTo(Route.MINUTA_FORMULARIO) { inclusive = true }
-                    }
+                onMinutaCreada = {
+                    navController.popBackStack()
                 },
                 onVolver = {
-                    navController.navigate(Route.MINUTA_LISTA) {
-                        popUpTo(Route.MINUTA_FORMULARIO) { inclusive = true }
-                    }
+                    navController.popBackStack()
                 },
+                vendedorSugerido = nombreSesion,
                 viewModel = hiltViewModel(),
                 clienteViewModel = hiltViewModel(),
             )
         }
 
-        composable(Route.MINUTA_DETALLE) { backStackEntry ->
-            val minutaId = backStackEntry.arguments?.getString("minutaId") ?: ""
-            if (minutaId.isBlank()) {
-                MinutaListScreen(
-                    onNuevaMinuta = {
-                        navController.navigate(Route.MINUTA_FORMULARIO)
-                    },
-                    onLogout = {
-                        sessionViewModel.onLogout()
-                        navController.navigate(Route.LOGIN) {
-                            popUpTo(Route.MINUTA_LISTA) { inclusive = true }
-                        }
-                    },
-                    sessionUiState = sessionState,
-                    viewModel = hiltViewModel(),
-                )
-            } else {
-                MinutaDetailScreen(
-                    minutaId = minutaId,
-                    onVolver = {
-                        navController.navigate(Route.MINUTA_LISTA) {
-                            popUpTo(Route.MINUTA_DETALLE) { inclusive = true }
-                        }
-                    },
-                    viewModel = hiltViewModel(),
-                )
-            }
+        composable(
+            route = "${Route.MINUTA_DETALLE}/{minutaId}",
+            arguments = listOf(navArgument("minutaId") { type = NavType.StringType }),
+        ) { backStackEntry ->
+            val minutaId = backStackEntry.arguments?.getString("minutaId").orEmpty()
+            MinutaDetailScreen(
+                minutaId = minutaId,
+                onVolver = {
+                    navController.popBackStack()
+                },
+                viewModel = hiltViewModel(),
+            )
         }
 
         composable(Route.MINUTA_BANDEJA_GERENTE) {
             MinutaBandejaGerenteScreen(
-                onVolver = {
+                onMinutaClick = { minutaId ->
+                    navController.navigate(Route.detalle(minutaId))
+                },
+                onNuevaMinuta = {
+                    navController.navigate(Route.MINUTA_FORMULARIO)
+                },
+                onLogout = {
                     sessionViewModel.onLogout()
                     navController.navigate(Route.LOGIN) {
                         popUpTo(Route.MINUTA_BANDEJA_GERENTE) { inclusive = true }
