@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sago.minutas.core.network.ApiResult
 import com.sago.minutas.core.network.claveError
 import com.sago.minutas.minutas.domain.Minuta
 import com.sago.minutas.minutas.domain.ObservarMinutaUseCase
@@ -79,19 +80,35 @@ class MinutaDetailViewModel @Inject constructor(
         _uiState.update { it.copy(subiendoFoto = true, fotoError = null) }
 
         viewModelScope.launch {
-            val inputStream = context.contentResolver.openInputStream(fotoUri)
-            if (inputStream == null) {
+            val leida = try {
+                val bytes = context.contentResolver.openInputStream(fotoUri)?.use { it.readBytes() }
+                if (bytes == null) {
+                    null
+                } else {
+                    val (mime, extension) = resolverMime(fotoUri, bytes)
+                    Triple(bytes, mime, extension)
+                }
+            } catch (_: Exception) {
+                // URI inaccesible, permiso revocado o lectura fallida: no debe tumbar la app.
+                null
+            }
+            if (leida == null) {
                 _uiState.update {
                     it.copy(subiendoFoto = false, fotoError = "error_foto")
                 }
                 return@launch
             }
-            val bytes = inputStream.use { it.readBytes() }
-            val (mime, extension) = resolverMime(fotoUri, bytes)
+            val (bytes, mime, extension) = leida
             val requestBody = bytes.toRequestBody(mime.toMediaType())
             val parte = MultipartBody.Part.createFormData("foto", "foto.$extension", requestBody)
 
-            val resultado = subirFotoMinutaUseCase(id, parte)
+            val resultado = try {
+                subirFotoMinutaUseCase(id, parte)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ApiResult.UnknownError(e)
+            }
             _uiState.update {
                 it.copy(subiendoFoto = false, fotoError = resultado.claveError())
             }

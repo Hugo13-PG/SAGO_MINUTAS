@@ -25,8 +25,9 @@ interface MinutaApi {
         @Query("estatus") estatus: String? = null,
         @Query("cliente") cliente: String? = null,
         @Query("vendedor") vendedor: String? = null,
-        @Query("ordenarPor") ordenarPor: String? = null,
-        @Query("orden") orden: String? = null,
+        // Deben coincidir con backend/src/minutas/minutas.schemas.ts (orderBy/order).
+        @Query("orderBy") ordenarPor: String? = null,
+        @Query("order") orden: String? = null,
     ): Response<ListaMinutasDto>
 
     @GET("minutas/{id}")

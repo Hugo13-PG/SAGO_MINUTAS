@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import okhttp3.MultipartBody
+import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -66,6 +67,11 @@ class MinutaRepositoryImpl @Inject constructor(
     }
 
     override suspend fun refrescarMinuta(id: String): ApiResult<Unit> {
+        // Una fila local aun no existe en el servidor: pedirla daria 404 (o error de red
+        // sin conexion) y la UI mostraria un error sobre una minuta que si esta en Room.
+        if (minutaDao.obtenerPorId(id)?.pendienteSync == true) {
+            return ApiResult.Success(Unit)
+        }
         val result = safeApiCall { minutaApi.obtener(id = id) }
         return when (result) {
             is ApiResult.Success -> {
@@ -242,12 +248,24 @@ class MinutaRepositoryImpl @Inject constructor(
             return formato.format(Date())
         }
 
-        private fun fechaAIso(fecha: String): String? = try {
-            val entrada = SimpleDateFormat("dd/MM/yyyy", Locale.US)
-            val salida = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            entrada.parse(fecha)?.let { salida.format(it) }
-        } catch (_: Exception) {
-            null
+        /**
+         * Acepta los dos formatos que documenta el formulario (y que valida el backend):
+         * `dd/MM/yyyy` y `yyyy-MM-dd`. Devuelve `null` si el texto no es una fecha real.
+         */
+        private fun fechaAIso(fecha: String): String? {
+            val limpia = fecha.trim()
+            if (limpia.isEmpty()) return null
+            for (patron in FORMATOS_FECHA_ENTRADA) {
+                val posicion = ParsePosition(0)
+                val entrada = SimpleDateFormat(patron, Locale.US).apply { isLenient = false }
+                val parsed = entrada.parse(limpia, posicion) ?: continue
+                if (posicion.index != limpia.length) continue
+                return SimpleDateFormat(FORMATO_FECHA_ISO, Locale.US).format(parsed)
+            }
+            return null
         }
+
+        private val FORMATOS_FECHA_ENTRADA = listOf("dd/MM/yyyy", "yyyy-MM-dd")
+        private const val FORMATO_FECHA_ISO = "yyyy-MM-dd"
     }
 }
