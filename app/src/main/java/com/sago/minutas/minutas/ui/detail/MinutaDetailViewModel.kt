@@ -12,6 +12,7 @@ import com.sago.minutas.minutas.domain.RefrescarMinutaUseCase
 import com.sago.minutas.minutas.domain.SubirFotoMinutaUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
