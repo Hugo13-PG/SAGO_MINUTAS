@@ -35,31 +35,9 @@ class MinutaFormScreenTest {
     @Test
     fun crear_minuta_exitoso_envia_datos_al_use_case() {
         val fakeRepo = FakeMinutaRepository()
-        val useCase = CrearMinutaUseCase(fakeRepo)
-        fakeRepo.resultToReturn = ApiResult.Success(
-            Minuta(
-                id = "m-1",
-                cliente = "Acme",
-                vendedor = "Juan Perez",
-                clienteId = "cli-1",
-                clienteNombre = null,
-                vendedorId = null,
-                vendedorNombre = null,
-                fecha = "2026-12-01",
-                fechaISO = null,
-                hora = "09:30",
-                detalles = "",
-                actividades = Actividades(),
-                estatus = "Pendiente",
-                fotoUrl = null,
-                ubicacion = null,
-                createdAt = null,
-                updatedAt = null,
-            )
-        )
 
         val clienteViewModel = createClienteListViewModel(FakeClienteRepository())
-        val formViewModel = MinutaFormViewModel(useCase)
+        val formViewModel = MinutaFormViewModel(CrearMinutaUseCase(fakeRepo))
 
         composeRule.setContent {
             MinutaFormScreen(
@@ -98,17 +76,16 @@ class MinutaFormScreenTest {
     }
 
     @Test
-    fun error_http_se_muestra_en_pantalla() {
+    fun crear_minuta_local_navega_sin_esperar_al_servidor() {
         val fakeRepo = FakeMinutaRepository()
-        fakeRepo.resultToReturn = ApiResult.HttpError(400, "VALIDATION_ERROR", "Cliente invalido")
-        val useCase = CrearMinutaUseCase(fakeRepo)
+        var creada: Minuta? = null
 
         val clienteViewModel = createClienteListViewModel(FakeClienteRepository())
-        val formViewModel = MinutaFormViewModel(useCase)
+        val formViewModel = MinutaFormViewModel(CrearMinutaUseCase(fakeRepo))
 
         composeRule.setContent {
             MinutaFormScreen(
-                onMinutaCreada = { },
+                onMinutaCreada = { creada = it },
                 onVolver = { },
                 viewModel = formViewModel,
                 clienteViewModel = clienteViewModel,
@@ -122,7 +99,9 @@ class MinutaFormScreenTest {
         composeRule.onNodeWithText("Hora (HH:mm)").performTextInput("09:30")
         composeRule.onNodeWithText("Crear minuta").performClick()
 
-        composeRule.onNodeWithText("VALIDATION_ERROR", substring = true).assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 5_000) { creada != null }
+        assertEquals("m-1", creada?.id)
+        assertTrue(creada?.pendienteSync == true)
     }
 
     @Test
@@ -173,26 +152,25 @@ private class FakeClienteRepository : ClienteRepository {
 private class FakeMinutaRepository : MinutaRepository {
     var wasCalled = false
     var ultimaNuevaMinuta: NuevaMinuta? = null
-    var resultToReturn: ApiResult<Minuta> = ApiResult.Success(
-        Minuta(
-            id = "m-1",
-            cliente = "Acme",
-            vendedor = "Juan Perez",
-            clienteId = "cli-1",
-            clienteNombre = null,
-            vendedorId = null,
-            vendedorNombre = null,
-            fecha = "2026-12-01",
-            fechaISO = null,
-            hora = "09:30",
-            detalles = "",
-            actividades = Actividades(),
-            estatus = "Pendiente",
-            fotoUrl = null,
-            ubicacion = null,
-            createdAt = null,
-            updatedAt = null,
-        )
+    var localToReturn: Minuta = Minuta(
+        id = "m-1",
+        cliente = "Acme",
+        vendedor = "Juan Perez",
+        clienteId = "cli-1",
+        clienteNombre = null,
+        vendedorId = null,
+        vendedorNombre = null,
+        fecha = "2026-12-01",
+        fechaISO = null,
+        hora = "09:30",
+        detalles = "",
+        actividades = Actividades(),
+        estatus = "Pendiente",
+        fotoUrl = null,
+        ubicacion = null,
+        createdAt = null,
+        updatedAt = null,
+        pendienteSync = true,
     )
 
     override suspend fun listar(
@@ -205,11 +183,8 @@ private class FakeMinutaRepository : MinutaRepository {
 
     override suspend fun obtener(id: String): ApiResult<Minuta> = throw UnsupportedOperationException()
 
-    override suspend fun crear(nuevaMinuta: NuevaMinuta): ApiResult<Minuta> {
-        wasCalled = true
-        ultimaNuevaMinuta = nuevaMinuta
-        return resultToReturn
-    }
+    override suspend fun crear(nuevaMinuta: NuevaMinuta): ApiResult<Minuta> =
+        throw UnsupportedOperationException()
 
     override suspend fun cambiarEstatus(id: String, estatus: String): ApiResult<Minuta> =
         throw UnsupportedOperationException()
@@ -231,8 +206,11 @@ private class FakeMinutaRepository : MinutaRepository {
     override suspend fun refrescarMinuta(id: String): ApiResult<Unit> =
         throw UnsupportedOperationException()
 
-    override suspend fun crearLocal(nuevaMinuta: NuevaMinuta): Minuta =
-        throw UnsupportedOperationException()
+    override suspend fun crearLocal(nuevaMinuta: NuevaMinuta): Minuta {
+        wasCalled = true
+        ultimaNuevaMinuta = nuevaMinuta
+        return localToReturn
+    }
 
     override suspend fun reintentarPendientes() = Unit
 }

@@ -55,7 +55,7 @@ fun MinutaListScreen(
     val vendedorFiltro = if (sesion?.rol == Rol.OPERADOR) nombreSesion else null
 
     LaunchedEffect(vendedorFiltro) {
-        viewModel.cargarMinutas(vendedor = vendedorFiltro)
+        viewModel.observar(vendedor = vendedorFiltro)
     }
 
     Column(
@@ -82,7 +82,7 @@ fun MinutaListScreen(
             )
         }
 
-        state.error?.let { errorKey ->
+        state.errorRefresco?.let { errorKey ->
             Text(
                 text = stringResource(R.string.error_al_cargar_minutas, mensajeError(errorKey)),
                 style = MaterialTheme.typography.bodyMedium,
@@ -90,15 +90,21 @@ fun MinutaListScreen(
             )
         }
 
-        if (state.isLoading) {
+        if (state.isRefreshing) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
 
-        if (state.items.isEmpty() && !state.isLoading) {
+        if (state.cargada && state.items.isEmpty() && !state.isRefreshing) {
             Text(
-                text = stringResource(R.string.minuta_lista_vacia),
+                text = stringResource(
+                    if (state.errorRefresco == "error_network") {
+                        R.string.minuta_lista_vacia_sin_red
+                    } else {
+                        R.string.minuta_lista_vacia
+                    }
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

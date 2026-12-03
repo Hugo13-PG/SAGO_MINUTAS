@@ -75,6 +75,10 @@
     <string name="minuta_subir_foto">Subir foto</string>
     <string name="minuta_capturar_foto">Capturar foto</string>
     <string name="minuta_foto">Foto de la minuta</string>
+    <string name="minuta_sin_sincronizar">Sin sincronizar</string>
+    <string name="minuta_reintentar">Reintentar</string>
+    <string name="minuta_lista_vacia_sin_red">Sin conexión y sin minutas guardadas</string>
+    <string name="error_minuta_local">La minuta aún no se ha sincronizado; no se puede subir la foto</string>
     <string name="error_al_subir_foto">No se pudo subir la foto (%s)</string>
     <string name="error_al_leer_foto">No se pudo leer la imagen seleccionada</string>
 </resources>

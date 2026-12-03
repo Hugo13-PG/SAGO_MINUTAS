@@ -76,7 +76,7 @@ fun MinutaDetailScreen(
             )
         }
 
-        if (state.isLoading) {
+        if (state.isLoading || (state.minuta == null && state.isRefreshing)) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
@@ -167,7 +167,7 @@ fun MinutaDetailScreen(
                     }
                     Button(
                         onClick = { capturarFotoLauncher.launch(arrayOf("image/*")) },
-                        enabled = !state.isLoading,
+                        enabled = !state.subiendoFoto && state.minuta?.pendienteSync == false,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(text = stringResource(R.string.minuta_subir_foto))
@@ -184,7 +184,7 @@ fun MinutaDetailScreen(
             }
         }
 
-        if (!state.isLoading && state.minuta == null && state.error == null) {
+        if (!state.isLoading && !state.isRefreshing && state.minuta == null && state.error == null) {
             Text(
                 text = stringResource(R.string.minuta_no_encontrada),
                 style = MaterialTheme.typography.bodyMedium,

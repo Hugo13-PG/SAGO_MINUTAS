@@ -1,12 +1,12 @@
 package com.sago.minutas.minutas.domain
 
-import com.sago.minutas.core.network.ApiResult
 import javax.inject.Inject
 
+/** Crea la minuta en Room (`pendienteSync = true`) sin esperar al servidor. */
 class CrearMinutaUseCase @Inject constructor(
     private val minutaRepository: MinutaRepository,
 ) {
 
-    suspend operator fun invoke(nuevaMinuta: NuevaMinuta): ApiResult<Minuta> =
-        minutaRepository.crear(nuevaMinuta)
+    suspend operator fun invoke(nuevaMinuta: NuevaMinuta): Minuta =
+        minutaRepository.crearLocal(nuevaMinuta)
 }

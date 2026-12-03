@@ -124,6 +124,7 @@ class FakeMinutaRepository : MinutaRepository {
             estatus: String = "Pendiente",
             fecha: String = "25/11/2026",
             hora: String = "17:55:02",
+            pendienteSync: Boolean = false,
         ) = Minuta(
             id = id,
             cliente = cliente,
@@ -142,6 +143,7 @@ class FakeMinutaRepository : MinutaRepository {
             ubicacion = null,
             createdAt = null,
             updatedAt = null,
+            pendienteSync = pendienteSync,
         )
     }
 }

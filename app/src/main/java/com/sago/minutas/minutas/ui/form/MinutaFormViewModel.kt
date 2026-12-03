@@ -2,16 +2,22 @@ package com.sago.minutas.minutas.ui.form
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sago.minutas.core.network.ApiResult
+import com.sago.minutas.minutas.domain.Actividades
 import com.sago.minutas.minutas.domain.CrearMinutaUseCase
+import com.sago.minutas.minutas.domain.Minuta
 import com.sago.minutas.minutas.domain.NuevaMinuta
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * Guarda la minuta en Room y avisa de inmediato: ya no espera el `201` del servidor.
+ * La subida real la hara el sincronizador de WP17.
+ */
 @HiltViewModel
 class MinutaFormViewModel @Inject constructor(
     private val crearMinutaUseCase: CrearMinutaUseCase,
@@ -36,7 +42,7 @@ class MinutaFormViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
         viewModelScope.launch {
-            val result = crearMinutaUseCase(
+            val minuta = crearMinutaUseCase(
                 NuevaMinuta(
                     cliente = cliente,
                     vendedor = vendedor,
@@ -44,7 +50,7 @@ class MinutaFormViewModel @Inject constructor(
                     fecha = fecha,
                     hora = hora,
                     detalles = detalles,
-                    actividades = com.sago.minutas.minutas.domain.Actividades(
+                    actividades = Actividades(
                         talachear = talachear,
                         semaforear = semaforear,
                         recolectarDesecho = recolectarDesecho,
@@ -52,23 +58,8 @@ class MinutaFormViewModel @Inject constructor(
                     ),
                 )
             )
-            _uiState.value = when (result) {
-                is ApiResult.Success -> _uiState.value.copy(
-                    isLoading = false,
-                    minutaCreada = result.data,
-                )
-                ApiResult.NetworkError -> _uiState.value.copy(
-                    isLoading = false,
-                    error = "error_network",
-                )
-                is ApiResult.HttpError -> _uiState.value.copy(
-                    isLoading = false,
-                    error = result.code,
-                )
-                is ApiResult.UnknownError -> _uiState.value.copy(
-                    isLoading = false,
-                    error = "error_unknown",
-                )
+            _uiState.update { estado ->
+                estado.copy(isLoading = false, minutaCreada = minuta)
             }
         }
     }
@@ -76,6 +67,6 @@ class MinutaFormViewModel @Inject constructor(
 
 data class MinutaFormUiState(
     val isLoading: Boolean = false,
-    val minutaCreada: com.sago.minutas.minutas.domain.Minuta? = null,
+    val minutaCreada: Minuta? = null,
     val error: String? = null,
 )
