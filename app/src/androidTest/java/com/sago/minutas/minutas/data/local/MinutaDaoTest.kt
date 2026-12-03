@@ -144,4 +144,39 @@ class MinutaDaoTest {
         val fila = dao.observarPorId("no-existe").first()
         assertNull(fila)
     }
+
+    @Test
+    fun observar_filtra_por_vendedor_y_estatus_a_la_vez() = runBlocking {
+        dao.upsertAll(
+            listOf(
+                entity(id = "m1", vendedor = "bryan171005", estatus = "Pendiente"),
+                entity(id = "m2", vendedor = "bryan171005", estatus = "Autorizado"),
+                entity(id = "m3", vendedor = "otro", estatus = "Pendiente"),
+            ),
+        )
+
+        val pendientesDelOperador = dao.observar(
+            vendedor = "bryan171005",
+            estatus = "Pendiente",
+        ).first()
+        assertEquals(listOf("m1"), pendientesDelOperador.map { it.id })
+
+        val todasDelOperador = dao.observar(vendedor = "bryan171005", estatus = null).first()
+        assertEquals(setOf("m1", "m2"), todasDelOperador.map { it.id }.toSet())
+
+        val todas = dao.observar(vendedor = null, estatus = null).first()
+        assertEquals(3, todas.size)
+    }
+
+    @Test
+    fun ids_pendientes_de_sync_solo_lista_las_locales() = runBlocking {
+        dao.upsertAll(
+            listOf(
+                entity(id = "sincronizada", pendienteSync = false),
+                entity(id = "pendiente", pendienteSync = true),
+            ),
+        )
+
+        assertEquals(listOf("pendiente"), dao.idsPendientesDeSync())
+    }
 }

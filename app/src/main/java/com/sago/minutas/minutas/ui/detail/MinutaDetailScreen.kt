@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
 import com.sago.minutas.core.ui.mensajeError
+import com.sago.minutas.core.ui.BadgeSinSincronizar
 import com.sago.minutas.core.ui.theme.SagoInk
 
 @Composable
@@ -119,6 +120,10 @@ fun MinutaDetailScreen(
                     color = SagoInk,
                 )
 
+                if (minuta.pendienteSync) {
+                    BadgeSinSincronizar()
+                }
+
                 Text(
                     text = "${stringResource(R.string.minuta_fecha)}: ${minuta.fecha} ${minuta.hora}",
                     style = MaterialTheme.typography.bodyMedium,
@@ -171,6 +176,14 @@ fun MinutaDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(text = stringResource(R.string.minuta_subir_foto))
+                    }
+
+                    if (minuta.pendienteSync) {
+                        Text(
+                            text = stringResource(R.string.minuta_foto_espera_sync),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
 
                     state.fotoError?.let { errorKey ->

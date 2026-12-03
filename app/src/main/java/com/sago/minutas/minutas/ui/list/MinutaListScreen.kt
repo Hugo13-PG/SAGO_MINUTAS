@@ -28,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sago.minutas.R
 import com.sago.minutas.core.ui.mensajeError
+import com.sago.minutas.core.ui.BadgeSinSincronizar
 import com.sago.minutas.auth.ui.SessionUiState
 import com.sago.minutas.core.session.Rol
 import com.sago.minutas.core.ui.theme.SagoInk
@@ -62,11 +63,23 @@ fun MinutaListScreen(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = stringResource(R.string.minuta_lista_titulo),
-            style = MaterialTheme.typography.headlineMedium,
-            color = SagoInk,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.minuta_lista_titulo),
+                style = MaterialTheme.typography.headlineMedium,
+                color = SagoInk,
+            )
+            TextButton(
+                onClick = { viewModel.refrescar() },
+                enabled = !state.isRefreshing,
+            ) {
+                Text(text = stringResource(R.string.minuta_refrescar))
+            }
+        }
 
         Text(
             text = "${stringResource(R.string.minuta_lista_rol)}: $rolTexto",
@@ -88,6 +101,23 @@ fun MinutaListScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+
+        if (state.hayPendientes) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.minuta_hay_pendientes),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(onClick = { viewModel.reintentarPendientes() }) {
+                    Text(text = stringResource(R.string.minuta_reintentar))
+                }
+            }
         }
 
         if (state.isRefreshing) {
@@ -137,6 +167,9 @@ fun MinutaListScreen(
                             text = "${stringResource(R.string.minuta_estatus)}: ${minuta.estatus}",
                             style = MaterialTheme.typography.labelMedium,
                         )
+                        if (minuta.pendienteSync) {
+                            BadgeSinSincronizar()
+                        }
                         Text(
                             text = "${stringResource(R.string.minuta_fecha)}: ${minuta.fecha} ${minuta.hora}",
                             style = MaterialTheme.typography.labelMedium,
