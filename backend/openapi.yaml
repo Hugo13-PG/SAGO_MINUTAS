@@ -254,6 +254,18 @@ paths:
                 properties:
                   minuta:
                     $ref: "#/components/schemas/Minuta"
+        "200":
+          description: >-
+            Solo con `idLocal`: la minuta ya existia con ese id y se devuelve tal cual
+            (idempotencia para reintentos offline). No se escribe nada nuevo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [minuta]
+                properties:
+                  minuta:
+                    $ref: "#/components/schemas/Minuta"
         "400":
           $ref: "#/components/responses/ValidationError"
         "401":
@@ -868,6 +880,14 @@ components:
         ubicacionTexto:
           type: string
           maxLength: 300
+        idLocal:
+          type: string
+          nullable: true
+          pattern: "^[A-Za-z0-9_-]{8,64}$"
+          description: >-
+            Id generado por la app offline. Si se envia, se usa como id del documento y la creacion
+            es idempotente: un reintento con el mismo `idLocal` responde `200` con la minuta ya
+            guardada en lugar de crear otra.
     CambioEstatus:
       type: object
       required: [estatus]

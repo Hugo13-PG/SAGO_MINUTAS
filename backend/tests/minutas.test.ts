@@ -86,11 +86,14 @@ function crearRepoFalso(inicial: Minuta[] = []) {
 
   const repo: MinutasRepository = {
     async crear(datos, usuario, ahora) {
+      if (datos.idLocal && docs.has(datos.idLocal)) {
+        return { minuta: { ...docs.get(datos.idLocal)! }, creada: false };
+      }
       escrituras.crear += 1;
-      const id = `m${++contador}`;
+      const id = datos.idLocal ?? `m${++contador}`;
       const guardada = normalizarMinuta(id, serializarMinuta(datos, usuario, ahora));
       docs.set(id, guardada);
-      return guardada;
+      return { minuta: guardada, creada: true };
     },
     async obtenerPorId(id) {
       const minuta = docs.get(id);
@@ -313,6 +316,56 @@ describe("POST /api/v1/minutas", () => {
       vendedor: "Bryan",
       vendedorNombre: "Bryan",
     });
+    expect(escrituras.crear).toBe(1);
+  });
+
+  it("con idLocal el id de la minuta es ese idLocal y responde 201", async () => {
+    const { app, docs, escrituras } = crearApp();
+    const res = await request(app)
+      .post("/api/v1/minutas")
+      .set(BEARER)
+      .send({ ...CUERPO_VALIDO, idLocal: "5c171b27-b5a6-4536-bb13-1f8d41cb9291" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.minuta.id).toBe("5c171b27-b5a6-4536-bb13-1f8d41cb9291");
+    expect(docs.has("5c171b27-b5a6-4536-bb13-1f8d41cb9291")).toBe(true);
+    expect(escrituras.crear).toBe(1);
+  });
+
+  it("repetir el mismo idLocal no duplica: responde 200 con la minuta existente", async () => {
+    const { app, docs, escrituras } = crearApp();
+    const cuerpo = { ...CUERPO_VALIDO, idLocal: "reintento-worker-0001" };
+
+    const primera = await request(app).post("/api/v1/minutas").set(BEARER).send(cuerpo);
+    const segunda = await request(app).post("/api/v1/minutas").set(BEARER).send(cuerpo);
+
+    expect(primera.status).toBe(201);
+    expect(segunda.status).toBe(200);
+    expect(segunda.body.minuta.id).toBe("reintento-worker-0001");
+    expect(segunda.body.minuta.createdAt).toBe(primera.body.minuta.createdAt);
+    expect(escrituras.crear).toBe(1);
+    expect(docs.size).toBe(1);
+  });
+
+  it("idLocal invalido responde 400 y no escribe", async () => {
+    for (const idLocal of ["corto", "con espacios aqui", "../ruta/evil-id", "x".repeat(65)]) {
+      const { app, escrituras } = crearApp();
+      const res = await request(app)
+        .post("/api/v1/minutas")
+        .set(BEARER)
+        .send({ ...CUERPO_VALIDO, idLocal });
+
+      expect(res.status, idLocal).toBe(400);
+      expect(escrituras.crear, idLocal).toBe(0);
+    }
+  });
+
+  it("sin idLocal sigue creando con id autogenerado y 201", async () => {
+    const { app, escrituras } = crearApp();
+    const res = await request(app).post("/api/v1/minutas").set(BEARER).send(CUERPO_VALIDO);
+
+    expect(res.status).toBe(201);
+    expect(res.body.minuta.id).toMatch(/^m\d+$/);
     expect(escrituras.crear).toBe(1);
   });
 

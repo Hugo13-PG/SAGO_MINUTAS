@@ -57,6 +57,11 @@ export const esquemaCrearMinuta = z.object({
   latitud: z.number().min(-90).max(90).optional(),
   longitud: z.number().min(-180).max(180).optional(),
   ubicacionTexto: z.string().trim().max(300).optional(),
+  idLocal: z
+    .string({ error: "idLocal debe ser un texto" })
+    .regex(/^[A-Za-z0-9_-]{8,64}$/, "idLocal debe tener de 8 a 64 caracteres alfanumericos, '-' o '_'")
+    .optional()
+    .nullable(),
 });
 
 export const esquemaConsultaMinutas = z.object({
