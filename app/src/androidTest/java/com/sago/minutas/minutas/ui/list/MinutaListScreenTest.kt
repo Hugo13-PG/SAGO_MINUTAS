@@ -1,12 +1,18 @@
 package com.sago.minutas.minutas.ui.list
 
+import android.graphics.Bitmap
+import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.sago.minutas.auth.ui.SessionUiState
 import com.sago.minutas.core.network.ApiResult
 import com.sago.minutas.core.session.Rol
@@ -23,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import okhttp3.MultipartBody
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +65,8 @@ class MinutaListScreenTest {
 
         composeRule.onNodeWithText("Reintentar").assertIsDisplayed()
         composeRule.onAllNodesWithText("Sin sincronizar").assertCountEquals(1)
+
+        guardarCaptura("wp16-01-lista-sin-sincronizar.png")
     }
 
     @Test
@@ -89,6 +98,21 @@ class MinutaListScreenTest {
         refrescarMinutasUseCase = RefrescarMinutasUseCase(repo),
         reintentarPendientesUseCase = ReintentarPendientesUseCase(repo),
     )
+
+    /** Evidencia WP16: PNG real del composable renderizado en el emulador. */
+    private fun guardarCaptura(nombre: String) {
+        val dir = InstrumentationRegistry.getInstrumentation()
+            .targetContext
+            .getExternalFilesDir(null) ?: return
+        val archivo = File(dir, nombre)
+        archivo.outputStream().use { salida ->
+            composeRule.onRoot()
+                .captureToImage()
+                .asAndroidBitmap()
+                .compress(Bitmap.CompressFormat.PNG, 100, salida)
+        }
+        Log.i("WP16", "captura guardada en ${archivo.absolutePath}")
+    }
 }
 
 private class FakeMinutaRepository : MinutaRepository {

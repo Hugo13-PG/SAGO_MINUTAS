@@ -217,6 +217,32 @@ badge y **no** hay `POST` en el log.
 
 **Evidencia:** capturas con badge y `logcat` filtrado (sin `eyJ` ni `Authorization`).
 
+**Estado (2026-12-03): hecho y verificado en el emulador.** Commits en `sagochapu`:
+`a53c75d` (WP16-1), `d8aa5ce` (WP16-2), `7268355` (WP16-3) y el de evidencias (WP16-4).
+
+- `MinutaRepository` quedó con `observarMinutas`, `observarMinuta`, `refrescar`, `refrescarMinuta`,
+  `crearLocal`, `reintentarPendientes`; conserva `listar`, `obtener`, `crear`, `cambiarEstatus` y
+  `subirFoto`. **Desviación:** la creación local se llama `crearLocal(nueva): Minuta` en vez de
+  reutilizar `crear`, para no romper la firma que aún usa la bandeja del gerente; ambas conviven y
+  `MinutaFormViewModel` usa `crearLocal`.
+- `Sincronizador` + `SincronizadorNoOp` (`@Binds` en `AppModule`): el encolado real llega en WP17.
+- `MinutaListViewModel` usa `combine` + `flatMapLatest` + `stateIn(Eagerly)`; refresca al entrar y
+  con el botón "Refrescar"; un error de red deja la lista intacta y se muestra
+  `minuta_lista_vacia_sin_red` solo si de verdad no hay filas.
+- UI: badge `BadgeSinSincronizar` en lista y detalle, aviso "Hay minutas sin sincronizar" con botón
+  "Reintentar", y en el detalle el botón de foto se deshabilita mientras `pendienteSync`.
+- **Pendiente de WP18:** pintar `fotoLocal` con Coil; hoy el detalle solo muestra `fotoUrl` y el
+  campo `fotoLocal` ya viaja en el modelo.
+- Verificación: `testDebugUnitTest` **49 tests / 13 clases / 0 fallos** (incluye
+  `MinutaRepositoryImplTest` con 7 casos nuevos), `lintDebug` 0 errores / 34 warnings,
+  `connectedDebugAndroidTest` **22/22** en `Pixel10_API36(AVD)` API 36, y
+  `MinutaOfflineIntegrationTest` creando en local sin invocar `POST`.
+- Evidencia: `docs/evidencias/fase-4/wp16-offline.md`, `androidtest-22-22.txt`,
+  `wp16-02-offline-logcat.txt` y `wp16-01-lista-sin-sincronizar.png`.
+- **No verificado:** la demo con login Google real en modo avión (el AVD es headless y sin cuenta);
+  se cubrió con test instrumentado sobre Room real y API falsa. No se inventó la captura de logcat
+  de la app real.
+
 ---
 
 ### WP17 — Sincronización con WorkManager + idempotencia en la API (0.5 día)
