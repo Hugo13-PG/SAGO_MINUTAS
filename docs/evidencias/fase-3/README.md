@@ -24,10 +24,11 @@ se inventaron capturas de Firebase, Render o Storage.
 | Sesión restaurada en arranque en frío | `sesion-restaurada.png` | Tras `am force-stop`, la app entra directo a la pantalla de minuta sin pasar por el login | ✅ |
 | Logout explícito | `logout.txt` | DataStore 1328 → 0 bytes, vuelta a login y, tras `force-stop` + reabrir, **no** auto-entra (sin llamada a `/auth/me`); sin crash. Incluye el volcado de `uiautomator` con los textos del login; la captura de pantalla se descartó por salir corrupta y no se commitea | ✅ |
 | `401` en runtime | `401.txt`, `401-pantalla.png` | `GET /auth/me` → `401` con el token invalidado; `refresh()` devuelve `null`, la sesión se borra (1328 → 0 bytes) y la app vuelve a login en una sola petición, sin crash | ✅ |
-| Navegación por rol | `SagoNavHost.kt` (código), `a2-gerente-runtime.txt` | Implementada: operador → `MINUTA_LISTA`, gerente → `MINUTA_BANDEJA_GERENTE`. El camino del gerente se verificó en runtime el 2026-12-02; el del operador sigue pendiente (A3) | ⚠️ |
+| Navegación por rol | `SagoNavHost.kt` (código), `a2-gerente-runtime.txt`, `a3-operador-runtime.txt` | Implementada: operador → `MINUTA_LISTA`, gerente → `MINUTA_BANDEJA_GERENTE`. Verificada en runtime: el gerente en A2 (2026-12-02) y el operador en A3 (2026-12-03) | ✅ |
 | Test de UI Compose del formulario | `androidtest-9-9.txt` | **9 tests en 3 clases, 0 fallos** en `Pixel_10` (API 37) el 2026-12-03, incluidos los 3 de `MinutaFormScreenTest`; la primera corrida falló por un hilo mal usado en el test y destapó dos bugs reales de WP13 (dropdown sin `cargarClientes()` y sin `menuAnchor()`), ya corregidos | ✅ |
 | Arreglo del build de WP13 | `wp13-build-fix.txt` | El tip `014f1` no compilaba (4 errores + el fake del test); tras el arreglo `assembleDebug`, `assembleDebugAndroidTest`, `testDebugUnitTest` (28/0) y `lintDebug` (0 errores) en verde el 2026-12-02 | ✅ |
 | A2 — rol gerente en runtime | `a2-gerente-runtime.txt` + `a2-01…a2-12` | Login/sesión, bandeja, detalle y «Volver», alta de minuta (`POST` 201), foto (`415` → fix de MIME → `200` con URL pública), `PATCH` 200 con un solo envío en doble toque y `409` con mensaje localizado, todo contra Render | ✅ |
+| A3 — rol operador y `403` en runtime | `a3-operador-runtime.txt` + `a3-01…a3-04` | Login/sesión con `bryan171005@gmail.com`, «Mis minutas» filtrado por vendedor, alta de minuta (`POST` 201) que aparece en el histórico (`GET` 200), detalle (`GET /minutas/{id}` 200) y `PATCH /estatus` como operador → **403 `FORBIDDEN` («Rol insuficiente»)** sin cambiar el estatus | ✅ |
 
 El detalle de la corrida real (líneas de logcat ya filtradas, rol devuelto por la API y árbol de
 accesibilidad) está en `login-real-google.txt`. El cuerpo de `POST /auth/google` contiene el
@@ -176,8 +177,11 @@ Room, WorkManager, Coil y AppCompat se difieren a Fase 4 para reducir el riesgo 
   bandeja y autorización del gerente, `403` del operador, y `ClienteDropdown` contra `GET /clientes`.~~
   El rol **gerente** se verificó en runtime el 2026-12-02: el alta (`POST` 201), la bandeja, la
   autorización (`PATCH` 200) y el `ClienteDropdown` contra `GET /clientes` están en
-  `a2-gerente-runtime.txt`. Siguen sin ejecutarse con la app el **rol operador**, el `403` de usuario
-  inactivo (A3, requieren `bryan171005@gmail.com`) y el `413` de una foto > 5 MB.
+  `a2-gerente-runtime.txt`. El **rol operador** y el **`403`** se verificaron en runtime el
+  2026-12-03 con `bryan171005@gmail.com`: «Mis minutas», alta (`POST` 201) e intento de
+  `PATCH /estatus` → **403 `FORBIDDEN` («Rol insuficiente»)** sin cambiar el estatus, en
+  `a3-operador-runtime.txt` y `a3-01…a3-04`. Siguen sin ejecutarse con la app el **`403` de usuario
+  inactivo** (login de una cuenta dada de baja) y el **`413`** de una foto > 5 MB.
 - `connectedDebugAndroidTest` se ejecutó por primera vez completo el 2026-12-03 en `Pixel_10` (API 37):
   **9 tests en 3 clases, 0 fallos** (ver `androidtest-9-9.txt`). La primera corrida falló por un
   `setContent` fuera del hilo principal en `MinutaFormScreenTest`; al corregirlo salieron dos bugs

@@ -1013,13 +1013,13 @@ en el back stack.
 - [x] Crear minuta desde la app y verla en `GET /minutas` (misma `id`). Verificado el 2026-12-02 en
   A2: `POST /minutas` → `201` con `id 8wocAFbxNZbgfgwhen4j`; aparece en la bandeja y su
   `GET /minutas/8wocAFbxNZbgfgwhen4j` → `200` devuelve los mismos datos.
-- [ ] El operador ve su historial; el gerente ve la bandeja `Pendiente`. **Gerente verificado** en
-  runtime el 2026-12-02 (bandeja con `estatus=Pendiente` y datos reales); el operador sigue pendiente
-  (A3).
-- [ ] El gerente autoriza y el estatus cambia en la API; el operador recibe `403` si lo intenta.
-  **Mitad del gerente verificada** el 2026-12-02: `PATCH /minutas/{id}/estatus` → `200`, un solo
-  envío con doble toque y `409` localizado al forzar el conflicto; el `403` del operador depende de
-  A3.
+- [x] El operador ve su historial; el gerente ve la bandeja `Pendiente`. Verificado en runtime:
+  **gerente** el 2026-12-02 (bandeja con `estatus=Pendiente` y datos reales, A2) y **operador** el
+  2026-12-03 («Mis minutas» filtrado por `vendedor=bryan171005`, A3).
+- [x] El gerente autoriza y el estatus cambia en la API; el operador recibe `403` si lo intenta.
+  Verificado en runtime el 2026-12-02/03: `PATCH /minutas/{id}/estatus` → `200` como gerente (un solo
+  envío con doble toque y `409` localizado al forzar el conflicto, A2) y **403 `FORBIDDEN`
+  («Rol insuficiente»)** como operador sin cambiar el estatus (A3).
 - [x] `ClienteDropdown` sale de `GET /clientes`, no de una lista hardcodeada. Verificado en runtime
   el 2026-12-02: al abrir el campo aparecen los clientes reales (`Fersa`, `Setramex Transportes`).
 
@@ -1043,6 +1043,16 @@ real de WP13: Android enviaba el MIME comodín y el backend respondía `415`; se
 «No se pudo cambiar el estatus (El registro ya cambió de estado en el servidor)». Detalle y capturas
 en `evidencias/fase-3/a2-gerente-runtime.txt` y `a2-01…a2-12`. Queda para A3 el rol operador y el
 `403`.
+
+**Estado 2026-12-03 (A3 de Fase 4):** verificación manual del rol **operador** con
+`bryan171005@gmail.com` contra Render, en `Pixel_10` (API 37). «Mis minutas» filtra por
+`vendedor=bryan171005`; el alta dio `POST /minutas` → `201` (`id 7lpekfnGmeWUjXSE51Zs`), la minuta
+aparece en el histórico (`GET` 200) y su `GET /minutas/{id}` → `200`. El `PATCH /estatus` hecho como
+operador (token de la sesión usado solo para una petición externa, nunca impreso) respondió
+**403 `FORBIDDEN` («Rol insuficiente»)** y el `GET` posterior confirmó que el estatus seguía
+`Pendiente`. Se documentó además que el histórico no muestra las 9 minutas legacy porque están a
+nombre de «Bryan hernandez» y el perfil es `bryan171005` (desajuste de datos, no pérdida). Detalle y
+capturas en `evidencias/fase-3/a3-operador-runtime.txt` y `a3-01…a3-04`.
 
 ### Checkpoint 4 — fin de WP14 (DoD)
 
